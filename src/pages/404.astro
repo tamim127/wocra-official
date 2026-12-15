@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import { Button } from '@components/ui/Button';
+import { routes } from '@config/routes';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <PageHero
+    intro={{
+      eyebrow: 'PAGE NOT FOUND',
+      title: 'This page has',
+      titleAccent: 'moved on.',
+      lead: 'The page you were looking for doesn’t exist, or it may have moved when WOC Retail Alliance became WOC Rise & Advance.',
+    }}
+  >
+    <Button href={routes.home} variant="gold">Go to the homepage</Button>
+    <Button href={routes.programs} variant="line">Programs & Events</Button>
+  </PageHero>
+</BaseLayout>

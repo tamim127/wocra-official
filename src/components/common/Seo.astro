@@ -1,0 +1,62 @@
+---
+import { site, social } from '@config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = site.description,
+  image = site.defaultOgImage,
+  imageAlt = 'WOCRA community members at a WOC Rise & Advance gathering',
+  noindex = false,
+  type = 'website',
+  jsonLd = [],
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL(site.url);
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const imageUrl = new URL(image, siteUrl).href;
+const fullTitle = title === site.name ? `${site.name} — ${site.fullName}` : `${title} · ${site.name} — ${site.fullName}`;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: `${site.fullName} (${site.name})`,
+  alternateName: [site.name, site.formerName],
+  url: siteUrl.href,
+  logo: new URL(site.logo.src, siteUrl).href,
+  slogan: site.tagline,
+  description: site.description,
+  sameAs: [social.linkedin, social.instagram],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={`${site.name} — ${site.fullName}`} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:locale" content={site.locale} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<script type="application/ld+json" set:html={JSON.stringify(organization)} />
+{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}

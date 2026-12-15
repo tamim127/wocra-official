@@ -1,0 +1,82 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { StatusNotice } from '@components/common/States';
+import { associateBoard, intros } from '@data/pages';
+
+const intro = intros.associateBoard;
+---
+
+<BaseLayout title="Associate Board" description={intro.lead}>
+  <PageHero intro={intro}>
+    <Button href="#interest" variant="gold">Express interest</Button>
+  </PageHero>
+
+  <Section eyebrow="PURPOSE" title="Leadership in" titleAccent="service." layout="split">
+    <p class="ab__lead">{associateBoard.purpose}</p>
+    <p class="ab__note">{associateBoard.distinction}</p>
+  </Section>
+
+  <Section tone="white" eyebrow="WHAT MEMBERS DO" title="Contribute, develop," titleAccent="connect.">
+    <FeatureList items={associateBoard.contributions} />
+  </Section>
+
+  <Section tone="sand" eyebrow="TIMELINE" title="What’s" titleAccent="next.">
+    <ol class="timeline">
+      {
+        associateBoard.timeline.map((step) => (
+          <li>
+            <span class="timeline__label">{step.label}</span>
+            <span class="timeline__body">{step.body}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="ab__pending">
+      <StatusNotice>{associateBoard.pendingDetails}</StatusNotice>
+    </div>
+  </Section>
+
+  <FormSection id="interest" formId="associate-board-interest" eyebrow="EXPRESS INTEREST" tone="ink" />
+</BaseLayout>
+
+<style>
+  .ab__lead {
+    font: 500 var(--fs-lead-serif) / 1.35 var(--font-serif);
+  }
+  .ab__note {
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--c-rule);
+    font: 300 16px/1.7 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .timeline li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 40px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--c-ink);
+    align-items: baseline;
+  }
+  .timeline__label {
+    width: 260px;
+    font: 500 28px/1.1 var(--font-serif);
+  }
+  .timeline__body {
+    font: 300 16px/1.6 var(--font-sans);
+  }
+  .ab__pending {
+    margin-top: 36px;
+  }
+</style>

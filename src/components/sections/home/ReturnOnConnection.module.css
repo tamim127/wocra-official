@@ -1,0 +1,124 @@
+.section {
+  background: var(--c-gold);
+  color: var(--c-ink);
+}
+
+.inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 90px var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 80px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.copy {
+  flex: 1 1 440px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font: 500 11px/1 var(--font-sans);
+  letter-spacing: 0.34em;
+}
+
+.heading {
+  margin-top: 20px;
+  font: 500 clamp(44px, 5vw, 78px) / 1 var(--font-serif);
+}
+
+.lead {
+  margin-top: 18px;
+  max-width: 480px;
+  font: 400 16px/1.7 var(--font-sans);
+}
+
+.card {
+  flex: 1 1 460px;
+  min-width: 0;
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  padding: 36px;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 500 11px/1 var(--font-sans);
+  letter-spacing: 0.26em;
+  color: var(--c-blush);
+}
+
+.labelValue {
+  font: 500 40px/1 var(--font-serif);
+  letter-spacing: 0;
+  color: var(--c-on-dark);
+}
+
+.range {
+  width: 100%;
+  margin-top: 14px;
+  accent-color: var(--c-gold);
+  height: 28px;
+  cursor: pointer;
+}
+
+.outputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.value,
+.valuePending {
+  font: 500 46px/1 var(--font-serif);
+  color: var(--c-gold-light);
+}
+
+.valuePending {
+  color: var(--c-on-dark-faint);
+}
+
+.outputLabel {
+  margin-top: 8px;
+  font: 300 13px/1.4 var(--font-sans);
+}
+
+.pending {
+  margin-top: 20px;
+  padding-left: 14px;
+  border-left: 2px solid var(--c-gold);
+  font: 300 13px/1.5 var(--font-sans);
+  color: var(--c-on-dark-muted);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.disclaimer {
+  font: italic 300 12px/1.4 var(--font-sans);
+  color: var(--c-on-dark-faint);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 72px var(--gutter);
+  }
+  .card {
+    padding: 26px 22px;
+  }
+  .value,
+  .valuePending {
+    font-size: 36px;
+  }
+}

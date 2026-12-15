@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import EventList from '@components/common/EventList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { ErrorState } from '@components/common/States';
+import { ProgramsGrid } from '@components/sections/home/ProgramsGrid';
+import { SummitFeature } from '@components/sections/home/SummitFeature';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { intros } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.programs;
+const [programsR, eventsR, summitR, boothImg] = await Promise.all([
+  load(() => services.content.getPrograms()),
+  load(() => services.events.getUpcomingEvents()),
+  load(() => services.events.getSummit()),
+  services.content.getMedia('founder-marketplace-booth').catch(() => null),
+]);
+---
+
+<BaseLayout title="Programs & Events" description={intro.lead}>
+  <PageHero intro={intro}>
+    <Button href="#upcoming" variant="gold">Upcoming events</Button>
+    <Button href="#updates" variant="line">Get updates</Button>
+  </PageHero>
+
+  {
+    programsR.ok ? (
+      <ProgramsGrid id="programs" heading="Our" headingAccent="programs." programs={programsR.data} programHref={routes.program} />
+    ) : (
+      <Section>
+        <ErrorState title="Programs couldn’t load" />
+      </Section>
+    )
+  }
+
+  <Section id="upcoming" tone="white" eyebrow="UPCOMING" title="Events &" titleAccent="dates.">
+    <EventList result={eventsR} updatesHref="#updates" />
+  </Section>
+
+  {
+    summitR.ok && (
+      <SummitFeature
+        summit={summitR.data}
+        background={boothImg}
+        notifyCta={{ label: 'Get Notified', href: `${routes.summit}#updates` }}
+        recapCta={{ label: '2026 Recap', href: `${routes.summit}#recap` }}
+        updatesCta={{ label: 'Summit details', href: routes.summit }}
+      />
+    )
+  }
+
+  <FormSection id="updates" formId="event-updates" eyebrow="STAY INFORMED" tone="cream" />
+</BaseLayout>

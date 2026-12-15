@@ -1,0 +1,91 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { Program } from '@app-types/content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import EventList from '@components/common/EventList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { load } from '@utils/result';
+
+export const getStaticPaths = (async () => {
+  const programs = await services.content.getPrograms();
+  return programs.map((program) => ({ params: { slug: program.slug }, props: { program } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  program: Program;
+}
+
+const { program } = Astro.props;
+const eventsR = await load(async () =>
+  (await services.events.getUpcomingEvents()).filter((event) => event.programId === program.id),
+);
+const statusNote: Record<Program['status'], string | null> = {
+  active: null,
+  interest_only: 'Registering interest only — details to come.',
+  coming_soon: 'Coming soon.',
+};
+---
+
+<BaseLayout title={program.title} description={program.summary}>
+  <PageHero intro={{ eyebrow: `PROGRAM ${program.number}`, title: program.title, lead: program.summary }}>
+    <Button href="#updates" variant="gold">Get updates</Button>
+    <Button href={routes.programs} variant="line">All programs</Button>
+  </PageHero>
+
+  <Section eyebrow="ABOUT THE PROGRAM" title="What to" titleAccent="expect." layout="split">
+    <div class="detail">
+      {statusNote[program.status] && <p class="detail__status">{statusNote[program.status]}</p>}
+      {program.description.map((p) => <p class="detail__p">{p}</p>)}
+      {
+        program.highlights.length > 0 && (
+          <ul class="detail__list">
+            {program.highlights.map((h) => (
+              <li>{h}</li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </Section>
+
+  <Section id="dates" tone="white" eyebrow="DATES" title="Upcoming" titleAccent="sessions.">
+    <EventList result={eventsR} updatesHref="#updates" emptyTitle={`No ${program.title} dates published yet`} />
+  </Section>
+
+  <FormSection id="updates" formId="event-updates" eyebrow="STAY INFORMED" tone="cream" />
+</BaseLayout>
+
+<style>
+  .detail__status {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 14px;
+    background: var(--c-sand);
+    font: 500 12px/1.4 var(--font-sans);
+    letter-spacing: 0.1em;
+  }
+  .detail__p {
+    font: 300 17px/1.75 var(--font-sans);
+    color: var(--c-text-muted);
+    max-width: 680px;
+  }
+  .detail__p + .detail__p {
+    margin-top: 18px;
+  }
+  .detail__list {
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-rule);
+  }
+  .detail__list li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--c-rule);
+    font: 500 22px/1.3 var(--font-serif);
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+/** Accessible FAQ using native <details>/<summary> (works without JS). Emits FAQPage JSON-LD via the page. */
+interface Props {
+  items: { q: string; a: string }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((item) => (
+      <details class="faq__item">
+        <summary class="faq__q">
+          <span>{item.q}</span>
+          <span class="faq__icon" aria-hidden="true" />
+        </summary>
+        <p class="faq__a">{item.a}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    border-top: 1px solid var(--c-rule);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .faq__q {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 0;
+    cursor: pointer;
+    font: 500 24px/1.25 var(--font-serif);
+  }
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+  .faq__q:hover {
+    color: var(--c-copper);
+  }
+  .faq__icon {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 16px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .faq__icon::after {
+    transform: rotate(90deg);
+  }
+  .faq__item[open] .faq__icon::after {
+    transform: rotate(0deg);
+  }
+  .faq__a {
+    padding: 0 0 26px;
+    max-width: 680px;
+    font: 300 16px/1.7 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+</style>

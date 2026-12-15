@@ -1,0 +1,70 @@
+---
+/** Numbered title/body cards in a responsive grid (pillars, experiences, etc.). */
+interface Item {
+  title: string;
+  body: string;
+  href?: string;
+  label?: string;
+}
+
+interface Props {
+  items: Item[];
+  numbered?: boolean;
+  tone?: 'light' | 'dark';
+  minWidth?: number;
+}
+
+const { items, numbered = true, tone = 'light', minWidth = 240 } = Astro.props;
+---
+
+<ul class:list={['features', `features--${tone}`]} style={`--min:${minWidth}px`}>
+  {
+    items.map((item, i) => (
+      <li class="feature" data-reveal>
+        {numbered && <span class="feature__num">{item.label ?? String(i + 1).padStart(2, '0')}</span>}
+        <h3 class="feature__title">
+          {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+        </h3>
+        <p class="feature__body">{item.body}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--min), 100%), 1fr));
+    gap: 0 36px;
+  }
+  .feature {
+    padding: 28px 0 32px;
+    border-top: 1px solid currentColor;
+  }
+  .features--light .feature { border-color: var(--c-rule); }
+  .features--dark .feature { border-color: rgba(246, 241, 234, 0.28); }
+  .feature__num {
+    font: italic 500 30px/1 var(--font-serif);
+    color: var(--c-gold);
+  }
+  .feature__title {
+    margin-top: 16px;
+    font: 500 26px/1.15 var(--font-serif);
+  }
+  .feature__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .feature__title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .feature__body {
+    margin-top: 10px;
+    font: 300 15px/1.65 var(--font-sans);
+    opacity: 0.85;
+  }
+</style>

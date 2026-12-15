@@ -1,0 +1,32 @@
+{
+  "name": "wocra-frontend",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WOCRA (WOC Rise & Advance) website frontend. Astro + React + TypeScript, prepared for Wix Headless integration.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.0"
+  }
+}

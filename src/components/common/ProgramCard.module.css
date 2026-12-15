@@ -1,0 +1,40 @@
+.card {
+  text-decoration: none;
+  color: var(--c-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-top: 1px solid var(--c-ink);
+  padding-top: 26px;
+  transition: border-color 0.4s;
+}
+
+.card:hover {
+  border-color: var(--c-gold);
+}
+
+.num {
+  font: 300 15px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  color: var(--c-text-faint);
+  transition: color 0.4s;
+}
+
+.card:hover .num {
+  color: var(--c-copper);
+}
+
+.title {
+  font: 500 31.9px/1.15 var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.body {
+  font: 300 16px/1.6 var(--font-sans);
+  color: var(--c-text-muted);
+  flex-grow: 1;
+}
+
+.cta {
+  width: fit-content;
+}

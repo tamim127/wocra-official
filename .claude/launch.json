@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "wocra-headless",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:/Project/Wix/wocra-headless", "run", "dev", "--", "--port", "4321"],
+      "port": 4321
+    },
+    {
+      "name": "mockup",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "http-server", ".claude/mockup", "-p", "4330", "-c-1", "-s"],
+      "port": 4330
+    },
+    {
+      "name": "wocra-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "4322"],
+      "port": 4322
+    }
+  ]
+}

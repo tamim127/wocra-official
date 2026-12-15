@@ -1,0 +1,85 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { ErrorState } from '@components/common/States';
+import { services } from '@services/index';
+import { intros } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.foundersHouse;
+const houseR = await load(() => services.content.getFoundersHouse());
+const house = houseR.ok ? houseR.data : null;
+const image = house ? await services.content.getMedia(house.imageId).catch(() => null) : null;
+---
+
+<BaseLayout title="The Founders House" description={intro.lead}>
+  <PageHero intro={intro}>
+    <Button href="#founder-interest" variant="gold">Sell with us</Button>
+    <Button href="#partner" variant="line">Partner with us</Button>
+  </PageHero>
+
+  {
+    !house ? (
+      <Section>
+        <ErrorState title="Founders House details couldn’t load" />
+      </Section>
+    ) : (
+      <>
+        <Section tone="sand" eyebrow="THE CONCEPT" title={house.summary} layout="split">
+          <div class="concept">
+            {house.tagline && <p class="concept__tagline">{house.tagline}</p>}
+            {house.description.map((p) => (
+              <p class="concept__p">{p}</p>
+            ))}
+            {image && (
+              <figure class="concept__figure ph">
+                <img src={image.src} alt={house.imageAlt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+                <figcaption>Concept illustration. Final location and design to be confirmed.</figcaption>
+              </figure>
+            )}
+          </div>
+        </Section>
+
+        <Section eyebrow="INSIDE THE HOUSE" title="A year-round" titleAccent="destination.">
+          <FeatureList items={house.experience} minWidth={220} />
+        </Section>
+      </>
+    )
+  }
+
+  <FormSection id="founder-interest" formId="founder-interest" eyebrow="SELL WITH US" tone="white" />
+  <FormSection id="partner" formId="founders-house-partner" eyebrow="PARTNER WITH US" tone="cream" />
+  <FormSection id="updates" formId="event-updates" eyebrow="DROP NIGHT & EVENTS" title="Get Founders House updates" tone="ink" />
+</BaseLayout>
+
+<style>
+  .concept__tagline {
+    font: italic 500 var(--fs-lead-serif) / 1.3 var(--font-serif);
+    color: var(--c-teal);
+    margin-bottom: 22px;
+  }
+  .concept__p {
+    font: 300 17px/1.75 var(--font-sans);
+    color: var(--c-text-muted);
+    max-width: 680px;
+  }
+  .concept__p + .concept__p {
+    margin-top: 18px;
+  }
+  .concept__figure {
+    margin: 44px 0 0;
+  }
+  .concept__figure img {
+    width: 100%;
+    display: block;
+  }
+  .concept__figure figcaption {
+    margin-top: 12px;
+    font: italic 300 13px/1.4 var(--font-sans);
+    color: var(--c-text-subtle);
+  }
+</style>
