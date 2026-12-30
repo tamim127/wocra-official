@@ -1,0 +1,131 @@
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 48px 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:hover .title {
+  color: var(--c-copper);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background: var(--c-stone);
+}
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.noImage {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--c-sand), var(--c-stone));
+}
+
+.badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  font: 500 11px/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.body {
+  padding-top: 20px;
+  border-top: 1px solid var(--c-ink);
+  margin-top: 18px;
+}
+
+.date {
+  font: 500 12px/1.5 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-copper);
+}
+
+.title {
+  margin-top: 10px;
+  font: 500 27px/1.15 var(--font-serif);
+  overflow-wrap: anywhere;
+  transition: color 0.3s;
+}
+
+.meta {
+  margin-top: 8px;
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--c-teal);
+}
+
+.price {
+  margin-top: 6px;
+  font: 300 15px/1.5 var(--font-sans);
+  color: var(--c-text-muted);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.pill {
+  padding: 10px 16px;
+  border: 1px solid var(--c-ink);
+  background: transparent;
+  color: var(--c-ink);
+  font: 500 11px/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pill[aria-pressed='true'] {
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+}
+
+.skeleton {
+  aspect-ratio: 3 / 2;
+  background: var(--c-stone);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.more {
+  margin-top: 48px;
+  display: flex;
+  justify-content: center;
+}
+
+.error {
+  padding: 14px 18px;
+  border-left: 2px solid var(--c-error);
+  color: var(--c-error);
+  font: 500 15px/1.5 var(--font-sans);
+}

@@ -1,0 +1,55 @@
+---
+// Events listing — the first page fetched SERVER-SIDE (SEO) and handed to the island as DTO
+// props; the island loads further pages and the category pills itself. (Shipped frontmatter;
+// the island is WOCRA's own listing on the shipped useEvents hook.)
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "@components/common/PageHero.astro";
+import Section from "@components/common/Section.astro";
+import EventList from "@components/common/EventList.astro";
+import WocraEventsIndex from "../components/events/WocraEventsIndex";
+import { fetchEventsPage } from "../wix/events/events";
+import type { EventSummary } from "../wix/events/types";
+import { allEvents } from "@utils/wixEvents";
+import { routes } from "@config/routes";
+
+let events: EventSummary[] = [];
+let total = 0;
+try {
+  ({ events, total } = await fetchEventsPage());
+} catch {
+  // An unguarded SSR throw truncates the response mid-stream; the island renders the
+  // empty state instead.
+}
+const past = await allEvents("past", 9);
+---
+
+<SiteLayout title="Events" description="Upcoming WOCRA events: WOCRA Live, We Should Know Each Other networking, the B.I.G. Summit and more. Register or RSVP online.">
+  <PageHero
+    intro={{
+      eyebrow: "EVENTS · REGISTER AND RSVP",
+      title: "Find your next",
+      titleAccent: "WOCRA gathering.",
+      lead: "Register for WOCRA Live sessions, We Should Know Each Other networking and the B.I.G. Summit.",
+    }}
+  />
+
+  <Section id="upcoming" tone="white" eyebrow="UPCOMING" title="Upcoming" titleAccent="events.">
+    <WocraEventsIndex
+      client:load
+      initialEvents={events}
+      initialTotal={total}
+      emptyTitle="No upcoming events are published right now"
+      emptyBody="New dates are announced here first. Join the list and we will let you know."
+      emptyActionHref={routes.join}
+      emptyActionLabel="Join the list"
+    />
+  </Section>
+
+  {
+    past && past.length > 0 && (
+      <Section id="past" eyebrow="RECENT" title="Past" titleAccent="events.">
+        <EventList events={past} />
+      </Section>
+    )
+  }
+</SiteLayout>

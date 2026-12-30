@@ -1,0 +1,70 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { fetchGroups } from "../wix/groups/groups";
+import { routes } from "@config/routes";
+
+let groups: Awaited<ReturnType<typeof fetchGroups>> | null = null;
+let failed = false;
+try {
+  groups = await fetchGroups();
+} catch (e) {
+  failed = true;
+  console.error("[wocra] groups read failed:", e instanceof Error ? e.message : e);
+}
+
+const privacyLabel: Record<string, string> = {
+  PUBLIC: "Public group",
+  PRIVATE: "Private group",
+  SECRET: "Secret group",
+};
+---
+
+<SiteLayout title="Community groups" description="WOCRA community groups: join the conversation with professionals, founders and leaders.">
+  <section class="grp">
+    <div class="grp__inner">
+      <p class="grp__eyebrow">COMMUNITY GROUPS</p>
+      <h1 class="grp__title">Join the <em>conversation.</em></h1>
+      <p class="grp__lead">Groups bring WOCRA members together around shared work and interests. <a href={routes.join}>Join the community</a> to take part.</p>
+
+      {failed && (
+        <p class="grp__notice" role="alert">Groups couldn’t load right now. Please try again in a moment.</p>
+      )}
+
+      {!failed && groups && groups.length === 0 && (
+        <p class="grp__notice">No groups are published yet. Check back soon.</p>
+      )}
+
+      {!failed && groups && groups.length > 0 && (
+        <ul class="grp__list">
+          {groups.map((g) => (
+            <li class="grp__card">
+              <p class="grp__privacy">{privacyLabel[g.privacy] ?? "Group"}</p>
+              <h2 class="grp__name">{g.name}</h2>
+              {g.description && <p class="grp__desc">{g.description}</p>}
+              <p class="grp__count">{g.membersCount} {g.membersCount === 1 ? "member" : "members"}</p>
+              <a class="grp__cta" href={routes.join}>Join the community</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .grp { background: var(--c-cream); }
+  .grp__inner { max-width: var(--container); margin: 0 auto; padding: 96px var(--gutter) 120px; }
+  .grp__eyebrow { font: 500 11px/1 var(--font-sans); letter-spacing: 0.28em; color: var(--c-copper); }
+  .grp__title { margin-top: 22px; font: 500 var(--fs-h2) / 1.04 var(--font-serif); }
+  .grp__title em { font-weight: 400; color: var(--c-copper); }
+  .grp__lead { margin-top: 20px; max-width: 620px; font: 300 17px/1.7 var(--font-sans); color: var(--c-text-muted); }
+  .grp__lead a { color: var(--c-copper); }
+  .grp__notice { margin-top: 40px; padding: 14px 18px; border-left: 2px solid var(--c-copper); font: 400 15px/1.6 var(--font-sans); }
+  .grp__list { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+  .grp__card { background: #fff; padding: 32px 28px; border-top: 2px solid var(--c-gold); display: flex; flex-direction: column; gap: 12px; }
+  .grp__privacy { font: 500 11px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-teal); }
+  .grp__name { font: 500 28px/1.15 var(--font-serif); overflow-wrap: anywhere; }
+  .grp__desc { font: 300 15px/1.65 var(--font-sans); color: var(--c-text-muted); }
+  .grp__count { font: 500 13px/1.4 var(--font-sans); color: var(--c-text-muted); }
+  .grp__cta { margin-top: auto; align-self: flex-start; font: 600 12px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-copper); }
+</style>

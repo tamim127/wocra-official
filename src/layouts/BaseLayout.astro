@@ -1,0 +1,86 @@
+---
+import '@styles/global.css';
+import Seo from '@components/common/Seo.astro';
+import { PromoBar } from '@components/layout/PromoBar';
+import { Header } from '@components/layout/Header';
+import { Footer } from '@components/layout/Footer';
+import { MotionToggle } from '@components/layout/MotionToggle';
+import { footerNav, menuSecondary, primaryActions, primaryNav, site, social, transitionNotice } from '@config/site';
+import { routes } from '@config/routes';
+import { services } from '@services/index';
+
+interface Props {
+  /** Omit on a Wix item page whose <SEO.Tags> resolved: those tags are the head. */
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+}
+
+const props = Astro.props;
+const menuPhoto = await services.content.getMedia('community-leaders').catch(() => null);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1C1726" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/montserrat-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <Seo {...props} />
+    <slot name="seo-tags" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <PromoBar message={transitionNotice.message} linkLabel={transitionNotice.linkLabel} href={transitionNotice.href} />
+
+    <Header
+      client:load
+      nav={primaryNav}
+      secondary={menuSecondary}
+      currentPath={Astro.url.pathname}
+      logoSrc={site.logo.src}
+      menuImage={menuPhoto ? { src: menuPhoto.src, width: menuPhoto.width, height: menuPhoto.height } : null}
+      linkedinUrl={social.linkedin}
+      joinHref={primaryActions.join.href}
+      donateHref={primaryActions.donate.href}
+    />
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer
+      columns={footerNav}
+      logoSrc={site.logo.src}
+      donateHref={routes.donate}
+      privacyHref={routes.privacy}
+      fullName={site.fullName}
+      formerName={site.formerName}
+      tagline={site.tagline}
+      domainLabel={site.domainLabel}
+      year={year}
+    />
+
+    <MotionToggle client:idle />
+
+    <script>
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

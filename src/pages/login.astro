@@ -1,0 +1,43 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import LoginForm from "../components/members/LoginForm";
+import { routes } from "@config/routes";
+---
+
+<SiteLayout title="Log in" description="Log in to your WOCRA account, or create one." noindex>
+  <section class="login">
+    <div class="login__inner">
+      <div class="login__copy">
+        <p class="login__eyebrow">MEMBERS</p>
+        <h1 class="login__title">Welcome <em>back.</em></h1>
+        <p class="login__lead">Log in to see your account. New here? Create an account on the same form, or <a href={routes.membership}>explore membership</a>.</p>
+      </div>
+      <div class="login__form">
+        <LoginForm client:only="react" />
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .login { background: var(--c-cream); }
+  .login__inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 96px var(--gutter) 120px;
+    display: grid;
+    gap: 56px 96px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .login__eyebrow { font: 500 11px/1 var(--font-sans); letter-spacing: 0.28em; color: var(--c-copper); }
+  .login__title { margin-top: 22px; font: 500 var(--fs-h2) / 1.04 var(--font-serif); }
+  .login__title em { font-weight: 400; color: var(--c-copper); }
+  .login__lead { margin-top: 20px; max-width: 460px; font: 300 17px/1.7 var(--font-sans); color: var(--c-text-muted); }
+  .login__lead a { color: var(--c-copper); }
+  .login__form { background: #fff; padding: 40px; border-top: 2px solid var(--c-gold); }
+  @media (max-width: 860px) {
+    .login__inner { grid-template-columns: 1fr; padding-top: 56px; }
+    .login__form { padding: 24px 20px; }
+  }
+</style>

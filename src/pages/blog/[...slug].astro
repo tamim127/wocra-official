@@ -1,0 +1,175 @@
+---
+// Post page.
+//
+// This is a Wix ITEM PAGE: the wixMetadata export + <SEO.Tags> below let the site owner edit
+// this page's title/description/OG in the dashboard and register the route in the sitemap.
+// Keep all three SEO pieces, the [...slug] rest param (a slug may contain "/"), and this
+// frontmatter; restyle the template below freely. The body island is client:only — the ricos
+// viewer breaks under SSR. The like row and the comments are client:load islands: both read as
+// the VIEWER (personal like state, the member's own comments), which SSR cannot do.
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import RichContent from "../../components/blog/RichContent";
+import PostLikeButton from "../../components/blog/PostLikeButton";
+import CommentsView from "../../components/blog/CommentsView";
+import { WocraPostCard } from "../../components/blog/WocraFeed";
+import { categoryPath, fetchPostBySlug, fetchRelatedPosts, postMetaLine, tagPath } from "../../wix/blog/posts";
+import { fetchBlogCategories, fetchTagsByIds, inIdOrder } from "../../wix/blog/taxonomy";
+import type { BlogCategory, BlogTag, PostDetail, PostSummary } from "../../wix/blog/types";
+import { readFailureResponse } from "../../wix/blog/errors";
+import { WIX_APPS } from "@wix/essentials";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+
+export const wixMetadata = {
+  appDefId: WIX_APPS.blogs.id,
+  pageIdentifier: WIX_APPS.blogs.postPageMetadata.pageIdentifier,
+  identifiers: {
+    slug: WIX_APPS.blogs.postPageMetadata.identifiers.slug,
+  },
+};
+
+// The rest param arrives decoded and re-joined ("a/b" for /blog/a/b) — exactly the stored slug.
+const slug = Astro.params.slug;
+if (!slug) {
+  return new Response(null, { status: 400 });
+}
+
+// Behind Wix's proxy the request URL is internal — the real public page URL arrives on
+// x-wix-forwarded-url; the SEO service needs the public one.
+const forwardedUrl = Astro.request.headers.get("x-wix-forwarded-url");
+const pageUrl =
+  forwardedUrl && URL.canParse(forwardedUrl) && /^https?:$/.test(new URL(forwardedUrl).protocol)
+    ? forwardedUrl
+    : Astro.url.href;
+
+let post: PostDetail;
+let allCategories: BlogCategory[];
+let postTags: BlogTag[];
+let related: PostSummary[];
+let seoTagsServiceConfig = null;
+try {
+  [post, allCategories, seoTagsServiceConfig] = await Promise.all([
+    fetchPostBySlug(slug),
+    fetchBlogCategories(),
+    loadSEOTagsServiceConfig({
+      pageUrl,
+      itemType: seoTags.ItemType.BLOG_POST,
+      itemData: { slug },
+    }).catch(() => null),
+  ]);
+  // Tags are read BY ID (a blog's tags run to hundreds); the related strip needs the post's ids.
+  [postTags, related] = await Promise.all([fetchTagsByIds(post.tagIds), fetchRelatedPosts(post)]);
+} catch (e) {
+  return readFailureResponse(e, `Blog post "${slug}"`);
+}
+
+// Chips in the POST's order (its categoryIds), ids that resolved to nothing dropped.
+const postCategories = inIdOrder(post.categoryIds, allCategories);
+// One source of head tags: the SEO service when it resolved (it carries the owner's overrides);
+// otherwise the DTO's own seoTitle/seoDescription (override → title; override → excerpt → body).
+const head = seoTagsServiceConfig ? {} : { title: post.seoTitle, description: post.seoDescription };
+---
+
+<SiteLayout {...head}>
+  <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+
+  <article class="post">
+    <header class="post__head">
+      <div class="post__inner">
+        <a class="post__back" href="/blog">Insights</a>
+        {
+          postCategories.length > 0 && (
+            <p class="post__cats">
+              {postCategories.map((c, i) => (
+                <>
+                  {i > 0 && " · "}
+                  <a href={categoryPath(c.slug)}>{c.label}</a>
+                </>
+              ))}
+            </p>
+          )
+        }
+        <h1 class="post__title">{post.title}</h1>
+        <p class="post__meta">
+          {post.authorAvatarUrl && <img src={post.authorAvatarUrl} alt="" width="28" height="28" class="post__avatar" />}
+          {post.authorName && <span>{post.authorName}</span>}
+          {post.authorName && postMetaLine(post) && <span aria-hidden="true">·</span>}
+          <time datetime={post.dateISO}>{postMetaLine(post)}</time>
+        </p>
+      </div>
+    </header>
+    {
+      post.coverUrl && (
+        <div class="post__cover">
+          <img src={post.coverUrl} alt={post.coverAlt} />
+        </div>
+      )
+    }
+    <div class="post__inner post__body">
+      <RichContent client:only="react" content={post.richContent} fallbackParagraphs={post.paragraphs} />
+      <div class="post__engage">
+        <PostLikeButton client:load post={post} />
+      </div>
+      {
+        postTags.length > 0 && (
+          <div class="post__tags">
+            {postTags.map((t) => (
+              <a href={tagPath(t.slug)}>{t.label}</a>
+            ))}
+          </div>
+        )
+      }
+      {
+        post.commentingEnabled && post.referenceId && (
+          <div class="post__comments">
+            <CommentsView client:load referenceId={post.referenceId} />
+          </div>
+        )
+      }
+    </div>
+    {
+      related.length > 0 && (
+        <aside class="post__related">
+          <div class="post__wide">
+            <h2 class="post__related-title">More insights</h2>
+            <ul class="post__grid">
+              {related.map((p) => (
+                <li>
+                  <WocraPostCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )
+    }
+  </article>
+</SiteLayout>
+
+<style>
+  .post__head { background: var(--c-cream); }
+  .post__inner { max-width: 820px; margin: 0 auto; padding: 0 var(--gutter); }
+  .post__head .post__inner { padding-top: 72px; padding-bottom: 48px; }
+  .post__back { font: 500 11px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--c-copper); }
+  .post__cats { margin-top: 28px; font: 500 12px/1.4 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-teal); }
+  .post__cats a { color: inherit; }
+  .post__title { margin-top: 16px; font: 500 var(--fs-h2) / 1.05 var(--font-serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .post__meta { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 400 14px/1.5 var(--font-sans); color: var(--c-text-muted); }
+  .post__avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .post__cover { max-width: 1100px; margin: 0 auto; padding: 0 var(--gutter); }
+  .post__cover img { width: 100%; aspect-ratio: 16 / 9; max-height: 60vh; object-fit: cover; display: block; }
+  .post__body { padding-top: 48px; padding-bottom: 88px; font-size: 18px; line-height: 1.75; }
+  .post__engage { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--c-rule); }
+  .post__tags { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .post__tags a { padding: 8px 14px; border: 1px solid var(--c-ink); color: var(--c-ink); text-decoration: none; font: 500 11px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+  .post__comments { margin-top: 64px; }
+  .post__related { background: var(--c-sand); }
+  .post__wide { max-width: var(--container); margin: 0 auto; padding: 88px var(--gutter); }
+  .post__related-title { font: 500 var(--fs-h3) / 1.1 var(--font-serif); margin-bottom: 40px; }
+  .post__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 40px 32px; }
+  @media (max-width: 640px) {
+    .post__cover img { max-height: 45vh; }
+    .post__body { font-size: 17px; }
+  }
+</style>

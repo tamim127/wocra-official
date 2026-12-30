@@ -1,0 +1,30 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import AccountPage from "../components/members/AccountPage";
+import { routes } from "@config/routes";
+---
+
+<SiteLayout title="My account" noindex>
+  <section class="acct">
+    <div class="acct__inner">
+      <p class="acct__eyebrow">MY ACCOUNT</p>
+      <h1 class="acct__title">Your <em>WOCRA</em> account</h1>
+      <div class="acct__body">
+        <AccountPage client:only="react" />
+      </div>
+      <p class="acct__links"><a href={routes.membership}>Membership options</a> · <a href={routes.events}>Upcoming events</a></p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .acct { background: var(--c-cream); }
+  .acct__inner { max-width: 880px; margin: 0 auto; padding: 88px var(--gutter) 120px; }
+  .acct__eyebrow { font: 500 11px/1 var(--font-sans); letter-spacing: 0.28em; color: var(--c-copper); }
+  .acct__title { margin-top: 22px; font: 500 var(--fs-h2) / 1.04 var(--font-serif); }
+  .acct__title em { font-weight: 400; color: var(--c-copper); }
+  .acct__body { margin-top: 48px; background: #fff; padding: 40px; border-top: 2px solid var(--c-gold); }
+  .acct__links { margin-top: 36px; font: 400 14px/1.6 var(--font-sans); color: var(--c-text-muted); }
+  .acct__links a { color: var(--c-copper); }
+  @media (max-width: 640px) { .acct__body { padding: 24px 20px; } }
+</style>

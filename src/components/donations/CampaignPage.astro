@@ -1,0 +1,88 @@
+---
+// The WOCRA campaign surface around Wix's two shipped donation components: GoalProgress (only
+// when the campaign has a goal) and DonateForm (presets, frequency, amount and the hosted-checkout
+// handoff, all from the campaign's live settings). The story is WOCRA's own copy; the Donations
+// API carries none. Mounted by pages/donate/[id].astro and, with one campaign, pages/donate/index.astro.
+import DonateForm from "./DonateForm";
+import GoalProgress from "./GoalProgress";
+import type { CampaignDetail } from "../../wix/donations/types";
+import { intros } from "@data/pages";
+import { routes } from "@config/routes";
+
+interface Props {
+  campaign: CampaignDetail;
+  /** The campaign's story — the site's own copy; the API carries none. */
+  story?: string;
+  /** h1 on the donate pages. */
+  headingLevel?: "h1" | "h2";
+}
+const { campaign, story = intros.donate.lead, headingLevel: Heading = "h1" } = Astro.props;
+const closed =
+  campaign.status === "goalReached"
+    ? "This campaign has reached its goal. Thank you to everyone who gave."
+    : campaign.status === "expired"
+      ? "This campaign has ended. Thank you to everyone who gave."
+      : "";
+---
+
+<section class="cp">
+  <div class="cp__inner">
+    <div class="cp__story">
+      <p class="cp__eyebrow">{intros.donate.eyebrow}</p>
+      <Heading class="cp__title">{`${intros.donate.title} `}<em>{intros.donate.titleAccent}</em></Heading>
+      <p class="cp__campaign">{campaign.name}</p>
+      {campaign.imageUrl && (
+        <div class="cp__media">
+          <img src={campaign.imageUrl} alt={campaign.name} />
+        </div>
+      )}
+      {story && <p class="cp__lead">{story}</p>}
+      <ul class="cp__ways">
+        <li><a class="tlink" href={routes.partner}>Sponsor a program</a></li>
+        <li><a class="tlink" href={`${routes.organizations}#speaking`}>Volunteer your expertise</a></li>
+      </ul>
+    </div>
+    <aside class="cp__give">
+      <GoalProgress goal={campaign.goal} className="cp__goal" />
+      <DonateForm client:load campaign={campaign}>
+        <p class="cp__closed">{closed}</p>
+      </DonateForm>
+      <p class="cp__note">Payment is completed on Wix’s secure checkout.</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .cp { background: var(--c-cream); }
+  .cp__inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 72px var(--gutter) 110px;
+    display: grid;
+    gap: 40px 80px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .cp__eyebrow { font: 500 11px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--c-copper); }
+  .cp__title { margin-top: 22px; font: 500 var(--fs-h2) / 1.04 var(--font-serif); letter-spacing: -0.01em; }
+  .cp__title em { font-weight: 400; color: var(--c-copper); }
+  .cp__campaign { margin-top: 18px; font: 500 13px/1.4 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-teal); }
+  .cp__media { margin-top: 28px; aspect-ratio: 16 / 9; max-height: 40vh; overflow: hidden; }
+  .cp__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cp__lead { margin-top: 24px; max-width: 600px; font: 300 17px/1.7 var(--font-sans); color: var(--c-text-muted); }
+  .cp__ways { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+  .cp__give {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    background: #fff;
+    padding: 32px;
+    border-top: 2px solid var(--c-gold);
+  }
+  .cp__give :global(.cp__goal) { margin-bottom: 24px; }
+  .cp__closed { font: 300 15px/1.6 var(--font-sans); color: var(--c-text-muted); }
+  .cp__note { margin-top: 18px; font: 300 13px/1.5 var(--font-sans); color: var(--c-text-muted); }
+  @media (max-width: 860px) {
+    .cp__inner { grid-template-columns: 1fr; padding-top: 40px; }
+    .cp__give { position: static; padding: 24px 20px; }
+  }
+</style>

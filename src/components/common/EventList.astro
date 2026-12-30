@@ -1,0 +1,42 @@
+---
+/**
+ * A server-rendered list of Wix events (already filtered by the page). null = the read failed.
+ * Dates, places and prices are Wix's own labels; nothing is invented when a list is empty.
+ */
+import type { EventSummary } from '../../wix/events/types';
+import { EmptyState, ErrorState } from '@components/common/States';
+import { WocraEventCard } from '@components/events/WocraEventCard';
+import styles from '@components/events/WocraEvents.module.css';
+
+interface Props {
+  events: EventSummary[] | null;
+  emptyTitle?: string;
+  emptyBody?: string;
+  updatesHref?: string;
+}
+
+const {
+  events,
+  emptyTitle = 'No upcoming dates published yet',
+  emptyBody = 'Dates are announced once they are confirmed. Sign up for updates and we will let you know.',
+  updatesHref,
+} = Astro.props;
+---
+
+{
+  events === null ? (
+    <ErrorState title="Events couldn’t load">Please try again in a moment.</ErrorState>
+  ) : events.length === 0 ? (
+    <EmptyState title={emptyTitle} actionHref={updatesHref} actionLabel={updatesHref ? 'Get updates' : undefined}>
+      {emptyBody}
+    </EmptyState>
+  ) : (
+    <ul class={styles.grid}>
+      {events.map((event) => (
+        <li>
+          <WocraEventCard event={event} />
+        </li>
+      ))}
+    </ul>
+  )
+}

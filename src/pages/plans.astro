@@ -1,0 +1,43 @@
+---
+// Plans & Pricing — data fetched SERVER-SIDE (SEO) and handed to the island as DTO props.
+// Keep this frontmatter; swap the island import to YOUR pricing component.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import WocraPlansGrid from "../components/pricing-plans/WocraPlans";
+import PageHero from "@components/common/PageHero.astro";
+import Section from "@components/common/Section.astro";
+import { routes } from "@config/routes";
+import { fetchPlans } from "../wix/pricing-plans/plans";
+import type { PlanSummary } from "../wix/pricing-plans/types";
+
+let plans: PlanSummary[] = [];
+try {
+  plans = await fetchPlans();
+} catch {
+  // An unguarded SSR throw truncates the response mid-stream; the island renders the
+  // empty state instead.
+}
+---
+
+<SiteLayout title="Membership" description="Become a WOCRA member: individual, affiliate and corporate memberships for women of color and the organizations that champion them.">
+  <PageHero
+    intro={{
+      eyebrow: "MEMBERSHIP",
+      title: "Become a",
+      titleAccent: "WOCRA member.",
+      lead: "Choose an individual, affiliate or corporate membership. Checkout, account sign-in and payment are handled securely by Wix.",
+    }}
+  />
+  <Section tone="sand" eyebrow="MEMBERSHIP OPTIONS" title="Choose your" titleAccent="membership.">
+    <WocraPlansGrid client:load initialPlans={plans} />
+    <p class="plans-note">Not ready to join? <a href={routes.join}>Get on the list</a> for program dates and community news.</p>
+  </Section>
+</SiteLayout>
+
+<style>
+  .plans-note {
+    margin-top: 48px;
+    font: 300 15px/1.6 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+  .plans-note a { color: var(--c-copper); }
+</style>

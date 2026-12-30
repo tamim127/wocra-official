@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "wix-docs": {
+      "commit": "ab3da339f9b901c62b066850b7f70e577bd92f67",
+      "computedHash": "a1c9df0d598897668a70057d7a682263f23f728c488eaf51d7741d8cc9b913c4",
+      "skillPath": "skills/wix-docs/SKILL.md",
+      "source": "wix/skills",
+      "sourceType": "github"
+    },
+    "wix-headless-kit": {
+      "commit": "ab3da339f9b901c62b066850b7f70e577bd92f67",
+      "computedHash": "303d97d5083be72b656c29c0f019f489f179960056d0917ea2e006a637541a86",
+      "skillPath": "skills/wix-headless-kit/SKILL.md",
+      "source": "wix/skills",
+      "sourceType": "github"
+    },
+    "wix-manage": {
+      "commit": "ab3da339f9b901c62b066850b7f70e577bd92f67",
+      "computedHash": "758d0474a40757385cf00bed48cc3dca0d6b97000c98586dadf5be352bae97cc",
+      "skillPath": "skills/wix-manage/SKILL.md",
+      "source": "wix/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

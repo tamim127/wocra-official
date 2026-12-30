@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+/* WOCRA design system (fonts, tokens, base, mockup classes), in the base layer: it overrides
+   Tailwind preflight, while Tailwind utilities on the shipped Wix components still win. WOCRA's
+   own component styles (CSS modules, Astro <style>) are unlayered and win over both. The @theme
+   below maps the same palette onto the shipped Wix components. */
+@import './wocra.css' layer(base);
+
+/* ─── THE design system ─────────────────────────────────────────────────────────────────
+   Theme the entire store by editing THIS @theme block (same token family as the official
+   Wix headless templates). Every shipped component styles itself from these via Tailwind
+   utilities (bg-primary, text-muted-foreground, text-destructive, rounded-lg, …) — change a token, everything
+   follows. A dark theme is just flipped values (dark background/foreground, adjusted
+   secondary/border). Don't restyle shipped component markup; restyle the tokens.
+
+   Choosing values: argue polarity from the business — light is not "cheap" (wellness/food
+   usually read better light); never dark-by-default for "premium". Palette: one dominant +
+   accents from ADJACENT hues (~30° arc), 2-4 colors total. Every background/foreground pair
+   you set must hit WCAG 4.5:1 (3:1 for text ≥24px); body copy never below 16px/1.5. Derive
+   from THIS brand — a look repeated across projects is a failure, not a shortcut. The user's
+   explicit direction beats all of this except the contrast floor. */
+@theme {
+  /* WOCRA palette (src/styles/tokens.css): cream page, ink text and controls, sand surfaces. */
+  --color-background: #f6f1ea;
+  --color-foreground: #1c1726;
+  --color-primary: #1c1726;
+  --color-primary-foreground: #f6f1ea;
+  --color-secondary: #efe4d6;
+  --color-secondary-foreground: #1c1726;
+  --color-muted-foreground: #4a4458;
+  --color-border: #cfc5b6;
+  --color-destructive: #a23b26;
+
+  --radius-lg: 2px;
+  --radius-md: 2px;
+  --radius-sm: 2px;
+  /* WOCRA buttons are square (mockup). */
+  --radius-control: 0px;
+
+  --font-sans: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@layer utilities {
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+}

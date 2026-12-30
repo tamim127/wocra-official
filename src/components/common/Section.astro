@@ -1,0 +1,141 @@
+---
+/**
+ * Generic page band: optional eyebrow / heading / lead header, then content.
+ * `layout="split"` puts the header in a left column beside the content.
+ */
+type Tone = 'cream' | 'sand' | 'ink' | 'teal' | 'gold' | 'white';
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  titleAccent?: string;
+  lead?: string;
+  tone?: Tone;
+  layout?: 'stack' | 'split';
+  headingLevel?: 'h2' | 'h3';
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  titleAccent,
+  lead,
+  tone = 'cream',
+  layout = 'stack',
+  headingLevel: Heading = 'h2',
+  compact = false,
+  class: className,
+} = Astro.props;
+const hasHeader = Boolean(eyebrow || title || lead);
+---
+
+<section id={id} class:list={['band', `band--${tone}`, { 'band--compact': compact }, className]}>
+  <div class:list={['band__inner', `band__inner--${layout}`]}>
+    {
+      hasHeader && (
+        <header class="band__head" data-reveal>
+          {eyebrow && (
+            <p class="eyebrow">
+              <span class="eyebrow__rule" aria-hidden="true" />
+              {eyebrow}
+            </p>
+          )}
+          {title && (
+            <Heading class="band__title">
+              {title}
+              {titleAccent && <em> {titleAccent}</em>}
+            </Heading>
+          )}
+          {lead && <p class="band__lead">{lead}</p>}
+        </header>
+      )
+    }
+    <div class="band__body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .band--cream { background: var(--c-cream); color: var(--c-ink); }
+  .band--white { background: #fff; color: var(--c-ink); }
+  .band--sand { background: var(--c-sand); color: var(--c-ink); }
+  .band--gold { background: var(--c-gold); color: var(--c-ink); }
+  .band--ink { background: var(--c-ink); color: var(--c-on-dark); }
+  .band--teal { background: var(--c-teal); color: var(--c-on-dark); }
+
+  .band__inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 110px var(--gutter);
+  }
+  .band--compact .band__inner {
+    padding-block: 72px;
+  }
+  .band__inner--split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 90px;
+    align-items: flex-start;
+  }
+  .band__inner--split .band__head {
+    flex: 1 1 360px;
+    min-width: 0;
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+  .band__inner--split .band__body {
+    flex: 1.4 1 520px;
+    min-width: 0;
+  }
+  .band__inner--stack .band__head + .band__body {
+    margin-top: 56px;
+  }
+
+  .band--cream .eyebrow,
+  .band--white .eyebrow,
+  .band--sand .eyebrow { color: var(--c-copper); }
+  .band--ink .eyebrow,
+  .band--teal .eyebrow { color: var(--c-gold-light); }
+
+  .band__title {
+    margin-top: 22px;
+    font: 500 var(--fs-h2) / 1.04 var(--font-serif);
+    letter-spacing: -0.01em;
+    max-width: 18ch;
+  }
+  h3.band__title {
+    font-size: var(--fs-h3);
+  }
+  .band__title em { font-weight: 400; }
+  .band--cream .band__title em,
+  .band--sand .band__title em,
+  .band--white .band__title em { color: var(--c-copper); }
+  .band--ink .band__title em { color: var(--c-gold-light); }
+  .band--teal .band__title em { color: var(--c-gold-light); }
+
+  .band__lead {
+    margin-top: 20px;
+    max-width: 600px;
+    font: 300 17px/1.7 var(--font-sans);
+    opacity: 0.86;
+  }
+
+  @media (max-width: 860px) {
+    .band__inner--split .band__head {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .band__inner {
+      padding-block: 76px;
+    }
+    .band--compact .band__inner {
+      padding-block: 56px;
+    }
+  }
+</style>

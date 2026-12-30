@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import { Button } from '@components/ui/Button';
+import { EmptyState, ErrorState, StatusNotice } from '@components/common/States';
+import { StoryDetail } from '@components/common/StoryDetail';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { intros } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.impact;
+const storiesR = await load(() => services.content.getImpactStories());
+const anyUnverified = storiesR.ok && storiesR.data.some((s) => s.verification !== 'verified');
+---
+
+<BaseLayout title="Impact & Stories" description={intro.lead}>
+  <PageHero intro={intro}>
+    <Button href={routes.join} variant="gold">Join Our Community</Button>
+    <Button href={routes.partner} variant="line">Partner With Us</Button>
+  </PageHero>
+
+  <Section eyebrow="STORIES" title="One introduction." titleAccent="What happened next.">
+    {
+      !storiesR.ok ? (
+        <ErrorState title="Stories couldn’t load">Please try again in a moment.</ErrorState>
+      ) : storiesR.data.length === 0 ? (
+        <EmptyState title="Stories are on the way">Verified stories will be published with the permission of the people in them.</EmptyState>
+      ) : (
+        <>
+          {anyUnverified && (
+            <StatusNotice>
+              Stories marked “in verification” are being confirmed with the people involved. Outcomes appear only once they are verified and approved.
+            </StatusNotice>
+          )}
+          <div class="stories">
+            {storiesR.data.map((story) => (
+              <article class="story" data-reveal>
+                <StoryDetail story={story} showCta={false} />
+                <a class="tlink story__more" href={routes.story(story.slug)}>
+                  Read the story
+                </a>
+              </article>
+            ))}
+          </div>
+        </>
+      )
+    }
+  </Section>
+</BaseLayout>
+
+<style>
+  .stories {
+    margin-top: 40px;
+    display: grid;
+    gap: 0;
+  }
+  .story {
+    padding: 56px 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .story__more {
+    margin-top: 28px;
+  }
+</style>

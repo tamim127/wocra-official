@@ -1,0 +1,28 @@
+.toggle {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--c-cream);
+  color: var(--c-ink);
+  box-shadow: 0 10px 30px rgba(28, 23, 38, 0.25);
+  cursor: pointer;
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .toggle {
+    left: 12px;
+    bottom: 12px;
+    padding: 0 14px;
+  }
+}

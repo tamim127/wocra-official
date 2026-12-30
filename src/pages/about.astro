@@ -1,0 +1,160 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import Faq from '@components/common/Faq.astro';
+import { Button } from '@components/ui/Button';
+import { EmptyState, ErrorState } from '@components/common/States';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { audiences, evolution, intros, missionVision } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.about;
+const [heroImg, leadershipR] = await Promise.all([
+  services.content.getMedia('community-leaders').catch(() => null),
+  load(() => services.content.getPeople('leadership')),
+]);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: evolution.faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<BaseLayout title="About" description={intro.lead} jsonLd={[faqJsonLd]}>
+  <PageHero intro={intro} image={heroImg} imageAlt="WOCRA leaders together at a community event">
+    <Button href={routes.join} variant="gold">Join Our Community</Button>
+    <Button href="#our-evolution" variant="line">Why we changed our name</Button>
+  </PageHero>
+
+  <Section eyebrow="MISSION & VISION" title="Why" titleAccent="we exist." layout="split">
+    <div class="statements">
+      <div data-reveal>
+        <p class="statements__label">Our mission</p>
+        <p class="statements__text">{missionVision.mission}</p>
+      </div>
+      <div data-reveal>
+        <p class="statements__label">Our vision</p>
+        <p class="statements__text">{missionVision.vision}</p>
+      </div>
+      <p class="statements__body" data-reveal>{missionVision.positioning}</p>
+    </div>
+  </Section>
+
+  <Section id="our-evolution" tone="sand" eyebrow="OUR EVOLUTION" title={evolution.heading} layout="split">
+    <div class="evolution">
+      {evolution.paragraphs.map((p, i) => <p class:list={['evolution__p', { 'evolution__p--lead': i === 0 }]}>{p}</p>)}
+      <h3 class="evolution__faq-title">Questions about the change</h3>
+      <Faq items={evolution.faq} />
+    </div>
+  </Section>
+
+  <Section eyebrow="WHO WE SERVE" title="Open to all," titleAccent="shaped by women of color.">
+    <FeatureList items={audiences} />
+  </Section>
+
+  <Section id="leadership" tone="white" eyebrow="LEADERSHIP" title="The people behind" titleAccent="WOCRA.">
+    {
+      !leadershipR.ok ? (
+        <ErrorState title="Leadership profiles couldn’t load" />
+      ) : leadershipR.data.length === 0 ? (
+        <EmptyState title="Leadership profiles are coming soon">
+          Board and leadership profiles will be published once names, roles, bios, and photo permissions are confirmed.
+        </EmptyState>
+      ) : (
+        <ul class="people">
+          {leadershipR.data.map((person) => (
+            <li class="person">
+              <p class="person__name">{person.name}</p>
+              <p class="person__role">{person.role}</p>
+              <p class="person__bio">{person.bio}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Section>
+
+  <Section tone="ink" compact eyebrow="GET INVOLVED" title="Find your place" titleAccent="in the community.">
+    <div class="ctas">
+      <Button href={routes.join} variant="gold">Join Our Community</Button>
+      <Button href={routes.programs} variant="line">Programs & Events</Button>
+      <Button href={routes.partner} variant="line">Partner With Us</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .statements {
+    display: grid;
+    gap: 44px;
+  }
+  .statements__label {
+    font: 500 11px/1 var(--font-sans);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--c-teal);
+  }
+  .statements__text {
+    margin-top: 16px;
+    font: 500 var(--fs-lead-serif) / 1.3 var(--font-serif);
+  }
+  .statements__body {
+    font: 300 17px/1.75 var(--font-sans);
+    color: var(--c-text-muted);
+    padding-top: 32px;
+    border-top: 1px solid var(--c-rule);
+  }
+  .evolution__p {
+    font: 300 17px/1.75 var(--font-sans);
+    color: var(--c-text-muted);
+    margin-top: 18px;
+    max-width: 680px;
+  }
+  .evolution__p--lead {
+    margin-top: 0;
+    font: italic 500 var(--fs-lead-serif) / 1.3 var(--font-serif);
+    color: var(--c-teal);
+  }
+  .evolution__faq-title {
+    margin: 56px 0 8px;
+    font: 500 11px/1 var(--font-sans);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--c-copper);
+  }
+  .people {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 36px;
+  }
+  .person__name {
+    font: 500 26px/1.2 var(--font-serif);
+  }
+  .person__role {
+    margin-top: 6px;
+    font: 500 12px/1.4 var(--font-sans);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-teal);
+  }
+  .person__bio {
+    margin-top: 12px;
+    font: 300 15px/1.65 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+</style>

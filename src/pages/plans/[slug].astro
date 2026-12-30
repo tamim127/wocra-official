@@ -1,0 +1,63 @@
+---
+// Plan detail page.
+//
+// Pricing Plans has no documented owner-editable SEO item type (unlike bookings services /
+// store products), so this page carries plain <title>/<meta> from the DTO — no wixMetadata,
+// no <SEO.Tags>. The island is client:load: the plan arrives as an SSR-fetched prop; only
+// the purchase action runs client-side.
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { WocraPlanPitch } from "../../components/pricing-plans/WocraPlans";
+import { fetchPlanBySlug } from "../../wix/pricing-plans/plans";
+import { PLAN_IMAGE_RATIO } from "../../wix/pricing-plans/plans-core";
+import { imgAttrs } from "../../wix/media";
+import type { PlanDetail } from "../../wix/pricing-plans/types";
+
+const slug = Astro.params.slug!;
+
+let plan: PlanDetail | null = null;
+try {
+  plan = await fetchPlanBySlug(slug);
+} catch {
+  // Guarded: an unhandled SSR throw truncates the response mid-stream.
+}
+
+if (!plan) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<SiteLayout title={plan.name} description={plan.description || undefined}>
+  <section class="plan">
+    <div class="plan__inner">
+      <div class="plan__copy">
+        <a class="plan__back" href="/plans">All memberships</a>
+        <h1 class="plan__title">{plan.name}</h1>
+        {plan.description && <p class="plan__lead">{plan.description}</p>}
+      </div>
+      <div class="plan__pitch">
+        <WocraPlanPitch client:load plan={plan} />
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .plan { background: var(--c-cream); }
+  .plan__inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 72px var(--gutter) 110px;
+    display: grid;
+    gap: 40px 80px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .plan__back { font: 500 11px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--c-copper); }
+  .plan__title { margin-top: 22px; font: 500 var(--fs-h2) / 1.04 var(--font-serif); overflow-wrap: anywhere; }
+  .plan__lead { margin-top: 18px; font: 300 17px/1.7 var(--font-sans); color: var(--c-text-muted); }
+  .plan__pitch { background: #fff; padding: 32px; border-top: 2px solid var(--c-gold); }
+  @media (max-width: 860px) {
+    .plan__inner { grid-template-columns: 1fr; padding-top: 40px; }
+    .plan__pitch { padding: 24px 20px; }
+  }
+</style>

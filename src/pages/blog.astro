@@ -1,0 +1,31 @@
+---
+// Blog index — data fetched SERVER-SIDE (SEO) and handed to the island as DTO props.
+// Keep this frontmatter; swap the island import to YOUR feed component. The category pills link
+// to the category pages (/blog/category/<slug>) so every filter has a URL; pass no `categoryHref`
+// for client-side filtering instead.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import WocraFeed from "../components/blog/WocraFeed";
+import PageHero from "@components/common/PageHero.astro";
+import Section from "@components/common/Section.astro";
+import { intros } from "@data/pages";
+import { categoryPath, fetchPosts } from "../wix/blog/posts";
+import { fetchBlogCategories, fetchBlogTags } from "../wix/blog/taxonomy";
+import type { BlogCategory, BlogTag, PostPage } from "../wix/blog/types";
+import { readFailureResponse } from "../wix/blog/errors";
+
+let page: PostPage;
+let categories: BlogCategory[];
+let tags: BlogTag[];
+try {
+  [page, categories, tags] = await Promise.all([fetchPosts(), fetchBlogCategories(), fetchBlogTags()]);
+} catch (e) {
+  return readFailureResponse(e, "The blog feed");
+}
+---
+
+<SiteLayout title="Insights" description={intros.insights.lead}>
+  <PageHero intro={intros.insights} tone="cream" />
+  <Section tone="white" eyebrow="LATEST" title="From the" titleAccent="community.">
+    <WocraFeed client:load initialPage={page} initialCategories={categories} initialTags={tags} />
+  </Section>
+</SiteLayout>

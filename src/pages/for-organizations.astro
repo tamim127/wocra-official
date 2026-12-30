@@ -1,0 +1,124 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { ErrorState } from '@components/common/States';
+import { ReturnOnConnection } from '@components/sections/home/ReturnOnConnection';
+import { services } from '@services/index';
+import { intros } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.organizations;
+const [pathsR, returnR, image] = await Promise.all([
+  load(() => services.content.getOrgPaths()),
+  load(() => services.content.getReturnModel()),
+  services.content.getMedia('community-leaders').catch(() => null),
+]);
+---
+
+<BaseLayout title="For Organizations" description={intro.lead}>
+  <PageHero intro={intro} image={image} imageAlt="WOCRA leaders in conversation at an event">
+    <Button href="#contact" variant="gold">Start a Conversation</Button>
+    <Button href="#return" variant="line">Calculate Your Return</Button>
+  </PageHero>
+
+  <Section id="ways-to-partner" eyebrow="WAYS TO PARTNER" title="Built with organizations that" titleAccent="open doors.">
+    {
+      pathsR.ok ? (
+        <ul class="paths">
+          {pathsR.data.map((path, i) => (
+            <li class="path" data-reveal>
+              <span class="path__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="path__title">{path.title}</h3>
+                <p class="path__summary">{path.summary}</p>
+              </div>
+              <p class="path__detail">{path.detail}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ErrorState title="Partnership options couldn’t load" />
+      )
+    }
+  </Section>
+
+  {
+    returnR.ok && (
+      <ReturnOnConnection
+        client:visible
+        id="return"
+        eyebrow="RETURN ON CONNECTION"
+        heading="What will your organization"
+        headingAccent="get back?"
+        lead="Move the slider to plan your cohort. Then talk with us about the program that fits."
+        model={returnR.data}
+        cta={{ label: 'Start a Conversation', href: '#contact' }}
+      />
+    )
+  }
+
+  <FormSection
+    id="contact"
+    form="organizationInquiry"
+    eyebrow="START A CONVERSATION"
+    title="Request a"
+    titleAccent="proposal."
+    lead="Tell us about your organization and what you would like to explore: speaking, training, mentorship or founder development."
+    submitText="Request a proposal"
+    tone="white"
+  />
+  <FormSection
+    id="speaking"
+    form="contact"
+    eyebrow="SPEAKING"
+    title="Invite WOCRA"
+    titleAccent="to speak."
+    lead="Share the event, the audience and the date. Keynotes cover leadership, AI and career growth."
+    submitText="Send speaking request"
+    tone="cream"
+  />
+</BaseLayout>
+
+<style>
+  .paths {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .path {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 14px 40px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--c-ink);
+    align-items: baseline;
+  }
+  .path__num {
+    font: italic 500 30px/1 var(--font-serif);
+    color: var(--c-gold);
+  }
+  .path__title {
+    font: 500 34px/1.1 var(--font-serif);
+  }
+  .path__summary {
+    margin-top: 8px;
+    font: 500 13px/1.5 var(--font-sans);
+    color: var(--c-teal);
+  }
+  .path__detail {
+    font: 300 16px/1.7 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+  @media (max-width: 860px) {
+    .path {
+      grid-template-columns: 56px 1fr;
+    }
+    .path__detail {
+      grid-column: 2;
+    }
+  }
+</style>

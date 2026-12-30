@@ -1,0 +1,89 @@
+---
+// Category page — the feed filtered to one category, with the category's header.
+//
+// This is a Wix ITEM PAGE too: the wixMetadata export + <SEO.Tags> (BLOG_CATEGORY) let the site
+// owner edit its title/description in the dashboard and register the route in the sitemap. Keep
+// the SEO pieces and this frontmatter; restyle the template. The first page is fetched
+// SERVER-SIDE with the category filter and seeded into the island together with the filter id, so
+// the island trusts it and fetches nothing on load. An unknown slug is a real 404 (Wix's own router
+// answers 200 with an empty feed; on a headless site a page that exists for no category is a 404).
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import WocraFeed from "../../../components/blog/WocraFeed";
+import { categoryPath, fetchPosts } from "../../../wix/blog/posts";
+import { fetchBlogCategories, fetchBlogTags, fetchCategoryBySlug } from "../../../wix/blog/taxonomy";
+import type { BlogCategory, BlogTag, PostPage } from "../../../wix/blog/types";
+import { readFailureResponse } from "../../../wix/blog/errors";
+import { WIX_APPS } from "@wix/essentials";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+
+export const wixMetadata = {
+  appDefId: WIX_APPS.blogs.id,
+  pageIdentifier: WIX_APPS.blogs.categoryPageMetadata.pageIdentifier,
+  identifiers: {
+    slug: WIX_APPS.blogs.categoryPageMetadata.identifiers.slug,
+  },
+};
+
+const slug = Astro.params.slug!;
+
+// Behind Wix's proxy the request URL is internal — the real public page URL arrives on
+// x-wix-forwarded-url; the SEO service needs the public one.
+const forwardedUrl = Astro.request.headers.get("x-wix-forwarded-url");
+const pageUrl =
+  forwardedUrl && URL.canParse(forwardedUrl) && /^https?:$/.test(new URL(forwardedUrl).protocol)
+    ? forwardedUrl
+    : Astro.url.href;
+
+let category: BlogCategory;
+let page: PostPage;
+let categories: BlogCategory[];
+let tags: BlogTag[];
+let seoTagsServiceConfig = null;
+try {
+  [category, categories, tags, seoTagsServiceConfig] = await Promise.all([
+    fetchCategoryBySlug(slug),
+    fetchBlogCategories(),
+    fetchBlogTags(),
+    loadSEOTagsServiceConfig({
+      pageUrl,
+      itemType: seoTags.ItemType.BLOG_CATEGORY,
+      itemData: { slug },
+    }).catch(() => null),
+  ]);
+  page = await fetchPosts({ categoryId: category.id });
+} catch (e) {
+  return readFailureResponse(e, `Category page "${slug}"`);
+}
+
+// One source of head tags: the SEO service when it resolved; else the category's own SEO title
+// (the dashboard's title tag) → its label, and its description.
+const head = seoTagsServiceConfig ? {} : { title: category.title || category.label, description: category.description || undefined };
+---
+
+<SiteLayout {...head}>
+  <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+
+  <section class="bh">
+    <div class="bh__inner">
+      <a class="bh__back" href="/blog">All insights</a>
+      <h1 class="bh__title">{category.label}</h1>
+      {category.description && <p class="bh__lead">{category.description}</p>}
+    </div>
+  </section>
+  <section class="bf">
+    <div class="bf__inner">
+      <WocraFeed client:load initialPage={page} initialCategoryId={category.id} initialCategories={categories} initialTags={tags} emptyTitle="No articles in this category yet" />
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .bh { background: var(--c-cream); }
+  .bh__inner, .bf__inner { max-width: var(--container); margin: 0 auto; padding: 72px var(--gutter); }
+  .bh__back { font: 500 11px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--c-copper); }
+  .bh__title { margin-top: 22px; font: 500 var(--fs-h2) / 1.04 var(--font-serif); }
+  .bh__lead { margin-top: 18px; max-width: 640px; font: 300 17px/1.7 var(--font-sans); color: var(--c-text-muted); }
+  .bf { background: #fff; }
+</style>

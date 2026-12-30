@@ -1,0 +1,146 @@
+---
+/**
+ * Inner-page hero. Ink band by default (matches the homepage hero / header),
+ * optional photo on the right, optional actions slot under the lead.
+ */
+import type { MediaAsset, PageIntro } from '@app-types/content';
+
+interface Props {
+  intro: PageIntro;
+  image?: MediaAsset | null;
+  imageAlt?: string;
+  tone?: 'ink' | 'cream';
+}
+
+const { intro, image = null, imageAlt, tone = 'ink' } = Astro.props;
+const hasActions = Astro.slots.has('default');
+---
+
+<section class:list={['hero', `hero--${tone}`, { 'hero--media': image }]}>
+  <div class="hero__inner">
+    <div class="hero__copy up">
+      <p class="eyebrow">
+        <span class="eyebrow__rule" aria-hidden="true"></span>
+        {intro.eyebrow}
+      </p>
+      <h1 class="hero__title">
+        {intro.title}
+        {intro.titleAccent && <em> {intro.titleAccent}</em>}
+      </h1>
+      <p class="hero__lead">{intro.lead}</p>
+      {
+        hasActions && (
+          <div class="hero__actions">
+            <slot />
+          </div>
+        )
+      }
+    </div>
+    {
+      image && (
+        <div class="hero__media ph">
+          <img
+            src={image.src}
+            alt={imageAlt ?? image.alt}
+            width={image.width}
+            height={image.height}
+            style={image.focalPoint ? `object-position:${image.focalPoint}` : undefined}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+  .hero--ink {
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+  }
+  .hero--cream {
+    background: var(--c-cream);
+    color: var(--c-ink);
+  }
+  .hero__inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 110px var(--gutter) 120px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px 80px;
+    align-items: center;
+  }
+  .hero__copy {
+    flex: 1.3 1 520px;
+    min-width: 0;
+  }
+  .hero--ink .eyebrow {
+    color: var(--c-gold-light);
+  }
+  .hero--cream .eyebrow {
+    color: var(--c-copper);
+  }
+  .hero__title {
+    margin-top: 26px;
+    font: 500 var(--fs-h2-lg) / 1.02 var(--font-serif);
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+  }
+  .hero--media .hero__title {
+    max-width: none;
+  }
+  .hero__title em {
+    font-weight: 400;
+  }
+  .hero--ink .hero__title em {
+    color: var(--c-gold-light);
+  }
+  .hero--cream .hero__title em {
+    color: var(--c-copper);
+  }
+  .hero__lead {
+    margin-top: 28px;
+    max-width: 620px;
+    font: 300 18px/1.7 var(--font-sans);
+  }
+  .hero--ink .hero__lead {
+    color: var(--c-on-dark-muted);
+  }
+  .hero--cream .hero__lead {
+    color: var(--c-text-muted);
+  }
+  .hero__actions {
+    margin-top: 38px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .hero__media {
+    flex: 1 1 380px;
+    min-width: 0;
+    height: 520px;
+    border-radius: 260px 260px 0 0;
+  }
+  .hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 640px) {
+    .hero__inner {
+      padding: 72px var(--gutter) 80px;
+    }
+    .hero__media {
+      height: 380px;
+    }
+    .hero__lead {
+      font-size: 16px;
+    }
+  }
+</style>

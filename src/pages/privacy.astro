@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import { StatusNotice } from '@components/common/States';
+import { intros } from '@data/pages';
+
+const intro = intros.privacy;
+// Structure only. WOCRA must supply the approved policy text before launch.
+const sections = [
+  'Information we collect',
+  'How we use your information',
+  'Email and marketing consent',
+  'How we share information',
+  'Cookies and analytics',
+  'Your choices and rights',
+  'Contact us',
+];
+---
+
+<BaseLayout title="Privacy policy" description={intro.lead} noindex>
+  <PageHero intro={intro} tone="cream" />
+  <Section tone="white">
+    <div class="policy">
+      <StatusNotice>
+        Draft placeholder. WOCRA’s approved privacy policy will be published here before launch. The headings below show the planned structure only.
+      </StatusNotice>
+      <ol class="policy__list">
+        {sections.map((s) => <li>{s}</li>)}
+      </ol>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .policy {
+    max-width: 760px;
+  }
+  .policy__list {
+    margin: 40px 0 0;
+    padding-left: 1.4em;
+    font: 500 24px/1.4 var(--font-serif);
+  }
+  .policy__list li + li {
+    margin-top: 12px;
+  }
+</style>

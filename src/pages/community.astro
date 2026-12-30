@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import { Button } from '@components/ui/Button';
+import { ErrorState } from '@components/common/States';
+import { CommunityMosaic } from '@components/sections/home/CommunityMosaic';
+import { Pillars } from '@components/sections/home/Pillars';
+import { SignupSection } from '@components/sections/home/SignupSection';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { site, social } from '@config/site';
+import { audiences, intros } from '@data/pages';
+import { load } from '@utils/result';
+import { wixForms } from '@config/wixForms';
+import { getForm } from '../wix/forms/forms';
+import type { FormDto } from '../wix/forms/types';
+
+const intro = intros.community;
+const [mediaR, mosaicR, pillarsR] = await Promise.all([
+  load(() => services.content.getMediaLibrary()),
+  load(() => services.content.getMosaicTiles()),
+  load(() => services.content.getPillars()),
+]);
+const media = mediaR.ok ? mediaR.data : {};
+// The join band renders the live "Get on the List" form; a failed schema read lets the island load it.
+let signupForm: FormDto | undefined;
+try {
+  signupForm = await getForm(wixForms.communitySignup);
+} catch (e) {
+  console.error('[wocra] signup form read failed:', e instanceof Error ? e.message : e);
+}
+---
+
+<BaseLayout title="Community" description={intro.lead}>
+  <PageHero intro={intro} image={media['founder-portrait'] ?? null} imageAlt="A WOCRA founder at a community marketplace">
+    <Button href="#join" variant="gold">Join Our Community</Button>
+    <Button href={social.instagram} variant="line">Follow on Instagram</Button>
+  </PageHero>
+
+  <Section eyebrow="WHO BELONGS" title="There is a place" titleAccent="for you here.">
+    <FeatureList items={audiences} />
+  </Section>
+
+  {
+    pillarsR.ok ? (
+      <Pillars client:visible id="connect-grow-inspire" pillars={pillarsR.data} media={media} />
+    ) : (
+      <Section>
+        <ErrorState title="Connect, Grow, Inspire couldn’t load" />
+      </Section>
+    )
+  }
+
+  {
+    mosaicR.ok && (
+      <CommunityMosaic
+        heading="Professionals, founders, and the leaders who"
+        headingAccent="open doors."
+        instagramUrl={social.instagram}
+        instagramHandle={social.instagramHandle}
+        whoBelongsHref={routes.programs}
+        whoBelongsLabel="Explore programs"
+        rowA={mosaicR.data.rowA}
+        rowB={mosaicR.data.rowB}
+        media={media}
+      />
+    )
+  }
+
+  <SignupSection
+    client:visible
+    formId={wixForms.communitySignup}
+    initialForm={signupForm}
+    id="join"
+    heading="You are"
+    headingAccent="not alone."
+    lead="Join the WOCRA community for program dates, founder opportunities, and ways to connect."
+    logoSrc={site.logo.src}
+    privacyHref={routes.privacy}
+  />
+</BaseLayout>
