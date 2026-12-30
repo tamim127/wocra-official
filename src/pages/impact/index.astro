@@ -7,39 +7,35 @@ import { EmptyState, ErrorState, StatusNotice } from '@components/common/States'
 import { StoryDetail } from '@components/common/StoryDetail';
 import { services } from '@services/index';
 import { routes } from '@config/routes';
-import { intros } from '@data/pages';
+import { getPage } from '@content/index';
 import { load } from '@utils/result';
 
-const intro = intros.impact;
-const storiesR = await load(() => services.content.getImpactStories());
+const [c, storiesR] = await Promise.all([getPage('ImpactPage'), load(() => services.content.getImpactStories())]);
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
 const anyUnverified = storiesR.ok && storiesR.data.some((s) => s.verification !== 'verified');
 ---
 
-<BaseLayout title="Impact & Stories" description={intro.lead}>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
   <PageHero intro={intro}>
-    <Button href={routes.join} variant="gold">Join Our Community</Button>
-    <Button href={routes.partner} variant="line">Partner With Us</Button>
+    <Button href={c.heroPrimaryHref} variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href={c.heroSecondaryHref} variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
-  <Section eyebrow="STORIES" title="One introduction." titleAccent="What happened next.">
+  <Section eyebrow={c.storiesEyebrow} title={c.storiesTitle} titleAccent={c.storiesTitleAccent}>
     {
       !storiesR.ok ? (
         <ErrorState title="Stories couldn’t load">Please try again in a moment.</ErrorState>
       ) : storiesR.data.length === 0 ? (
-        <EmptyState title="Stories are on the way">Verified stories will be published with the permission of the people in them.</EmptyState>
+        <EmptyState title={c.emptyTitle}>{c.emptyBody}</EmptyState>
       ) : (
         <>
-          {anyUnverified && (
-            <StatusNotice>
-              Stories marked “in verification” are being confirmed with the people involved. Outcomes appear only once they are verified and approved.
-            </StatusNotice>
-          )}
+          {anyUnverified && <StatusNotice>{c.verificationNotice}</StatusNotice>}
           <div class="stories">
             {storiesR.data.map((story) => (
               <article class="story" data-reveal>
                 <StoryDetail story={story} showCta={false} />
                 <a class="tlink story__more" href={routes.story(story.slug)}>
-                  Read the story
+                  {c.readStoryLabel}
                 </a>
               </article>
             ))}

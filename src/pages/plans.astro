@@ -5,10 +5,11 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import WocraPlansGrid from "../components/pricing-plans/WocraPlans";
 import PageHero from "@components/common/PageHero.astro";
 import Section from "@components/common/Section.astro";
-import { routes } from "@config/routes";
+import { getPage } from "@content/index";
 import { fetchPlans } from "../wix/pricing-plans/plans";
 import type { PlanSummary } from "../wix/pricing-plans/types";
 
+const c = await getPage("PlansPage");
 let plans: PlanSummary[] = [];
 try {
   plans = await fetchPlans();
@@ -18,18 +19,18 @@ try {
 }
 ---
 
-<SiteLayout title="Membership" description="Become a WOCRA member: individual, affiliate and corporate memberships for women of color and the organizations that champion them.">
+<SiteLayout title={c.seoTitle} description={c.seoDescription}>
   <PageHero
     intro={{
-      eyebrow: "MEMBERSHIP",
-      title: "Become a",
-      titleAccent: "WOCRA member.",
-      lead: "Choose an individual, affiliate or corporate membership. Checkout, account sign-in and payment are handled securely by Wix.",
+      eyebrow: c.heroEyebrow,
+      title: c.heroTitle,
+      titleAccent: c.heroAccent,
+      lead: c.heroLead,
     }}
   />
-  <Section tone="sand" eyebrow="MEMBERSHIP OPTIONS" title="Choose your" titleAccent="membership.">
-    <WocraPlansGrid client:load initialPlans={plans} />
-    <p class="plans-note">Not ready to join? <a href={routes.join}>Get on the list</a> for program dates and community news.</p>
+  <Section tone="sand" eyebrow={c.optionsEyebrow} title={c.optionsTitle} titleAccent={c.optionsAccent}>
+    <WocraPlansGrid client:load initialPlans={plans} emptyTitle={c.emptyTitle} emptyBody={c.emptyBody} />
+    <p class="plans-note">{c.noteBefore} <a href={c.noteLinkUrl}>{c.noteLinkLabel}</a> {c.noteAfter}</p>
   </Section>
 </SiteLayout>
 

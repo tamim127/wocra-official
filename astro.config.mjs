@@ -13,11 +13,11 @@ import { astroRedirects } from "./src/config/redirects.mjs";
 export default defineConfig({
   cache: { provider: cacheWix() },
   routeRules: {
-    "/": {"maxAge":3600},
-    "/blog": {"maxAge":3600},
-    "/blog/[...slug]": {"maxAge":3600},
-    "/blog/tag/[slug]": {"maxAge":3600},
-    "/blog/category/[slug]": {"maxAge":3600},
+    "/": {"maxAge":15},
+    "/blog": {"maxAge":30},
+    "/blog/[...slug]": {"maxAge":30},
+    "/blog/tag/[slug]": {"maxAge":30},
+    "/blog/category/[slug]": {"maxAge":30},
   },
   vite: { plugins: [tailwindcss()] },
   integrations: [wix(), wixPages(), react()],

@@ -13,9 +13,9 @@ import { ReturnOnConnection } from '@components/sections/home/ReturnOnConnection
 import { SignupSection } from '@components/sections/home/SignupSection';
 import { ErrorState } from '@components/common/States';
 import { services } from '@services/index';
-import { routes } from '@config/routes';
-import { primaryActions, site, social } from '@config/site';
-import { missionVision } from '@data/pages';
+import { site } from '@config/site';
+import { asset, getPage } from '@content/index';
+import { getChrome } from '@content/chrome';
 import { load } from '@utils/result';
 import { wixForms } from '@config/wixForms';
 import { getForm } from '../wix/forms/forms';
@@ -23,6 +23,7 @@ import type { FormDto } from '../wix/forms/types';
 import type { MediaAsset } from '@app-types/content';
 
 const { content, events } = services;
+const [c, { s: cs }] = await Promise.all([getPage('HomePage'), getChrome()]);
 
 const [mediaR, pillarsR, mosaicR, storiesR, programsR, summitR, spotlightsR, houseR, orgR, returnR, announcementsR] = await Promise.all([
   load(() => content.getMediaLibrary()),
@@ -42,7 +43,10 @@ const media: Record<string, MediaAsset> = mediaR.ok ? mediaR.data : {};
 const img = (id: string): MediaAsset | null => media[id] ?? null;
 
 // Hero W facets cross-fade between these pairs (same pairing as the mockup).
-const [leftA, leftB, midA, midB] = ['hero-left-a', 'hero-left-b', 'hero-mid-a', 'hero-mid-b'].map(img);
+const leftA = asset(c.heroPhotoLeftA, c.heroPhotoLeftAAlt);
+const leftB = asset(c.heroPhotoLeftB, c.heroPhotoLeftBAlt);
+const midA = asset(c.heroPhotoMiddleA, c.heroPhotoMiddleAAlt);
+const midB = asset(c.heroPhotoMiddleB, c.heroPhotoMiddleBAlt);
 const heroFacets =
   leftA && leftB && midA && midB
     ? { left: [leftA, leftB] as [MediaAsset, MediaAsset], middle: [midA, midB] as [MediaAsset, MediaAsset] }
@@ -58,20 +62,20 @@ try {
 }
 ---
 
-<BaseLayout title={site.name} description={site.description}>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
   {
     heroFacets ? (
       <Hero
         client:load
-        eyebrow="OUR MISSION"
-        titleLine1="WOC Rise"
-        titleLine2="& Advance"
-        subline={`${site.name} · Formerly ${site.formerName}`}
-        tagline={['Connect.', 'Grow.', 'Inspire.']}
-        lead={missionVision.homeLead}
-        primaryCta={primaryActions.join}
-        secondaryCta={primaryActions.explore}
-        caption="Members and founders at WOCRA gatherings"
+        eyebrow={c.heroEyebrow}
+        titleLine1={c.heroTitleLine1}
+        titleLine2={c.heroTitleLine2}
+        subline={c.heroSubline}
+        tagline={[c.heroTagline1, c.heroTagline2, c.heroTagline3].filter(Boolean)}
+        lead={c.heroLead}
+        primaryCta={{ label: c.heroPrimaryLabel, href: c.heroPrimaryHref }}
+        secondaryCta={{ label: c.heroSecondaryLabel, href: c.heroSecondaryHref }}
+        caption={c.heroCaption}
         facets={heroFacets}
       />
     ) : (
@@ -85,11 +89,13 @@ try {
     mosaicR.ok && (
       <CommunityMosaic
         id="community"
-        heading="A community for professionals, founders, and the leaders who"
-        headingAccent="open doors."
-        instagramUrl={social.instagram}
-        instagramHandle={social.instagramHandle}
-        whoBelongsHref={routes.community}
+        heading={c.communityHeading}
+        headingAccent={c.communityHeadingAccent}
+        instagramUrl={cs.instagramUrl}
+        instagramHandle={cs.instagramHandle}
+        whoBelongsHref={c.communityWhoBelongsHref}
+        whoBelongsLabel={c.communityWhoBelongsLabel}
+        overlayLabel={c.communityOverlayLabel}
         rowA={mosaicR.data.rowA}
         rowB={mosaicR.data.rowB}
         media={media}
@@ -99,7 +105,7 @@ try {
 
   {
     pillarsR.ok ? (
-      <Pillars client:visible id="connect-grow-inspire" pillars={pillarsR.data} media={media} />
+      <Pillars client:visible id="connect-grow-inspire" pillars={pillarsR.data} media={media} label={c.pillarsLabel} />
     ) : (
       <section class="container" style="padding:80px var(--gutter)">
         <ErrorState title="Connect, Grow, Inspire couldn’t load" />
@@ -112,12 +118,12 @@ try {
       <ImpactStories
         client:visible
         id="impact"
-        eyebrow="IMPACT & STORIES"
-        heading="Connections That Create Opportunity"
-        lead="One introduction. What happened next."
+        eyebrow={c.impactEyebrow}
+        heading={c.impactHeading}
+        lead={c.impactLead}
         stories={storiesR.data}
         initialIndex={1}
-        allStoriesCta={{ label: 'Explore Impact & Stories', href: routes.impact }}
+        allStoriesCta={{ label: c.impactAllLabel, href: c.impactAllHref }}
       />
     ) : (
       <section class="container" style="padding:80px var(--gutter)">
@@ -132,11 +138,11 @@ try {
     programsR.ok ? (
       <ProgramsGrid
         id="programs"
-        heading="Programs that meet you"
-        headingAccent="where you are."
+        heading={c.programsHeading}
+        headingAccent={c.programsHeadingAccent}
         programs={programsR.data}
-        programHref={routes.program}
-        allCta={{ label: 'All Programs & Events', href: routes.programs }}
+        programHref={(slug: string) => `/programs/${slug}`}
+        allCta={{ label: c.programsAllLabel, href: c.programsAllHref }}
       />
     ) : (
       <section class="container" style="padding:80px var(--gutter)">
@@ -149,10 +155,14 @@ try {
     summitR.ok && (
       <SummitFeature
         summit={summitR.data}
-        background={img('summit-session')}
-        notifyCta={{ label: 'Get Notified', href: `${routes.summit}#updates` }}
-        recapCta={{ label: '2026 Recap', href: `${routes.summit}#recap` }}
-        updatesCta={{ label: 'Sign up for updates', href: `${routes.summit}#updates` }}
+        background={asset(c.summitBackground, '', 'center 22%')}
+        titleLine1={c.summitTitleLine1}
+        titleLine2={c.summitTitleLine2}
+        datesFallback={c.summitDatesFallback}
+        stripText={c.summitStripText}
+        notifyCta={{ label: c.summitNotifyLabel, href: c.summitNotifyHref }}
+        recapCta={{ label: c.summitRecapLabel, href: c.summitRecapHref }}
+        updatesCta={{ label: c.summitUpdatesLabel, href: c.summitUpdatesHref }}
       />
     )
   }
@@ -161,10 +171,11 @@ try {
     houseR.ok && (
       <FoundersFeature
         spotlight={spotlight}
-        spotlightImage={spotlight ? img(spotlight.imageId) : null}
+        spotlightImage={spotlight ? (spotlight.image ?? img(spotlight.imageId)) : null}
         house={houseR.data}
-        houseImage={img(houseR.data.imageId)}
+        houseImage={houseR.data.image ?? img(houseR.data.imageId)}
         logoSrc={site.logo.src}
+        kicker={c.spotlightKicker}
       />
     )
   }
@@ -173,13 +184,13 @@ try {
     orgR.ok && (
       <OrganizationsFeature
         id="organizations"
-        eyebrow="FOR ORGANIZATIONS"
-        heading="Access to talent, founder networks, and workforce-development collaboration."
+        eyebrow={c.orgEyebrow}
+        heading={c.orgHeading}
         paths={orgR.data}
-        image={img('summit-atlanta-group')}
-        imageAlt="Four women smiling together at the B.I.G. Summit in Atlanta"
-        primaryCta={{ label: 'Calculate Your Return', href: '#return-on-connection' }}
-        secondaryCta={{ label: 'Start a Conversation', href: routes.partner }}
+        image={asset(c.orgImage, c.orgImageAlt, 'center 30%')}
+        imageAlt={c.orgImageAlt}
+        primaryCta={{ label: c.orgPrimaryLabel, href: c.orgPrimaryHref }}
+        secondaryCta={{ label: c.orgSecondaryLabel, href: c.orgSecondaryHref }}
       />
     )
   }
@@ -189,12 +200,17 @@ try {
       <ReturnOnConnection
         client:visible
         id="return-on-connection"
-        eyebrow="RETURN ON CONNECTION"
-        heading="What will your organization"
-        headingAccent="get back?"
-        lead="Move the slider to plan your cohort. Then talk with us about the program that fits."
+        eyebrow={c.returnEyebrow}
+        heading={c.returnHeading}
+        headingAccent={c.returnHeadingAccent}
+        lead={c.returnLead}
+        sliderLabel={c.returnSliderLabel}
+        peopleLabel={c.returnPeopleLabel}
+        introsLabel={c.returnIntrosLabel}
+        hoursLabel={c.returnHoursLabel}
+        pendingText={c.returnPendingText}
         model={returnR.data}
-        cta={{ label: 'Start a Conversation', href: routes.partner }}
+        cta={{ label: c.returnCtaLabel, href: c.returnCtaHref }}
       />
     )
   }
@@ -204,10 +220,10 @@ try {
     formId={wixForms.communitySignup}
     initialForm={signupForm}
     id="join"
-    heading="You are"
-    headingAccent="not alone."
-    lead="Program dates and founder opportunities, in your inbox."
+    heading={c.signupHeading}
+    headingAccent={c.signupHeadingAccent}
+    lead={c.signupLead}
     logoSrc={site.logo.src}
-    privacyHref={routes.privacy}
+    privacyHref={cs.footerPrivacyHref}
   />
 </BaseLayout>

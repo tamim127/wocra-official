@@ -7,20 +7,25 @@ import Faq from '@components/common/Faq.astro';
 import { Button } from '@components/ui/Button';
 import { EmptyState, ErrorState } from '@components/common/States';
 import { services } from '@services/index';
-import { routes } from '@config/routes';
-import { audiences, evolution, intros, missionVision } from '@data/pages';
+import { getList, getPage, asset, paras } from '@content/index';
 import { load } from '@utils/result';
 
-const intro = intros.about;
-const [heroImg, leadershipR] = await Promise.all([
-  services.content.getMedia('speakers-atlanta').catch(() => null),
+const [c, faq, audienceRows, leadershipR] = await Promise.all([
+  getPage('AboutPage'),
+  getList('AboutFaq'),
+  getList('AboutAudiences'),
   load(() => services.content.getPeople('leadership')),
 ]);
+const heroImg = asset(c.heroImage, c.heroImageAlt, 'center 30%');
+const evolutionParas = paras(c.evolutionParagraphs);
+const faqItems = faq.map((r) => ({ q: String(r.question ?? ''), a: String(r.answer ?? '') }));
+const audiences = audienceRows.map((r) => ({ title: String(r.title ?? ''), body: String(r.body ?? '') }));
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: evolution.faq.map((item) => ({
+  mainEntity: faqItems.map((item) => ({
     '@type': 'Question',
     name: item.q,
     acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -28,46 +33,44 @@ const faqJsonLd = {
 };
 ---
 
-<BaseLayout title="About" description={intro.lead} jsonLd={[faqJsonLd]}>
-  <PageHero intro={intro} image={heroImg} imageAlt="Four women, including speakers, at the B.I.G. Summit in Atlanta">
-    <Button href={routes.join} variant="gold">Join Our Community</Button>
-    <Button href="#our-evolution" variant="line">Why we changed our name</Button>
+<BaseLayout title={c.seoTitle} description={c.seoDescription} jsonLd={[faqJsonLd]}>
+  <PageHero intro={intro} image={heroImg} imageAlt={c.heroImageAlt}>
+    <Button href={c.heroPrimaryHref} variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href={c.heroSecondaryHref} variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
-  <Section eyebrow="MISSION & VISION" title="Why" titleAccent="we exist." layout="split">
+  <Section eyebrow={c.missionEyebrow} title={c.missionTitle} titleAccent={c.missionTitleAccent} layout="split">
     <div class="statements">
       <div data-reveal>
-        <p class="statements__label">Our mission</p>
-        <p class="statements__text">{missionVision.mission}</p>
+        <p class="statements__label">{c.missionLabel}</p>
+        <p class="statements__text">{c.missionText}</p>
       </div>
       <div data-reveal>
-        <p class="statements__label">Our vision</p>
-        <p class="statements__text">{missionVision.vision}</p>
+        <p class="statements__label">{c.visionLabel}</p>
+        <p class="statements__text">{c.visionText}</p>
       </div>
-      <p class="statements__body" data-reveal>{missionVision.positioning}</p>
+      <p class="statements__body" data-reveal>{c.positioning}</p>
     </div>
   </Section>
 
-  <Section id="our-evolution" tone="sand" eyebrow="OUR EVOLUTION" title={evolution.heading} layout="split">
+  <Section id="our-evolution" tone="sand" eyebrow={c.evolutionEyebrow} title={c.evolutionHeading} layout="split">
     <div class="evolution">
-      {evolution.paragraphs.map((p, i) => <p class:list={['evolution__p', { 'evolution__p--lead': i === 0 }]}>{p}</p>)}
-      <h3 class="evolution__faq-title">Questions about the change</h3>
-      <Faq items={evolution.faq} />
+      {evolutionParas.map((p, i) => <p class:list={['evolution__p', { 'evolution__p--lead': i === 0 }]}>{p}</p>)}
+      <h3 class="evolution__faq-title">{c.faqTitle}</h3>
+      <Faq items={faqItems} />
     </div>
   </Section>
 
-  <Section eyebrow="WHO WE SERVE" title="Open to all," titleAccent="shaped by women of color.">
+  <Section eyebrow={c.audiencesEyebrow} title={c.audiencesTitle} titleAccent={c.audiencesTitleAccent}>
     <FeatureList items={audiences} />
   </Section>
 
-  <Section id="leadership" tone="white" eyebrow="LEADERSHIP" title="The people behind" titleAccent="WOCRA.">
+  <Section id="leadership" tone="white" eyebrow={c.leadershipEyebrow} title={c.leadershipTitle} titleAccent={c.leadershipTitleAccent}>
     {
       !leadershipR.ok ? (
         <ErrorState title="Leadership profiles couldn’t load" />
       ) : leadershipR.data.length === 0 ? (
-        <EmptyState title="Leadership profiles are coming soon">
-          Board and leadership profiles will be published once names, roles, bios, and photo permissions are confirmed.
-        </EmptyState>
+        <EmptyState title={c.leadershipEmptyTitle}>{c.leadershipEmptyBody}</EmptyState>
       ) : (
         <ul class="people">
           {leadershipR.data.map((person) => (
@@ -82,11 +85,11 @@ const faqJsonLd = {
     }
   </Section>
 
-  <Section tone="ink" compact eyebrow="GET INVOLVED" title="Find your place" titleAccent="in the community.">
+  <Section tone="ink" compact eyebrow={c.ctaEyebrow} title={c.ctaTitle} titleAccent={c.ctaTitleAccent}>
     <div class="ctas">
-      <Button href={routes.join} variant="gold">Join Our Community</Button>
-      <Button href={routes.programs} variant="line">Programs & Events</Button>
-      <Button href={routes.partner} variant="line">Partner With Us</Button>
+      <Button href={c.cta1Href} variant="gold">{c.cta1Label}</Button>
+      <Button href={c.cta2Href} variant="line">{c.cta2Label}</Button>
+      <Button href={c.cta3Href} variant="line">{c.cta3Label}</Button>
     </div>
   </Section>
 </BaseLayout>

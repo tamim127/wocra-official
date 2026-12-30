@@ -8,6 +8,7 @@
 // the island trusts it and fetches nothing on load. An unknown slug is a real 404 (Wix's own router
 // answers 200 with an empty feed; on a headless site a page that exists for no category is a 404).
 import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { getPage } from "@content/index";
 import WocraFeed from "../../../components/blog/WocraFeed";
 import { categoryPath, fetchPosts } from "../../../wix/blog/posts";
 import { fetchBlogCategories, fetchBlogTags, fetchCategoryBySlug } from "../../../wix/blog/taxonomy";
@@ -26,6 +27,7 @@ export const wixMetadata = {
   },
 };
 
+const c = await getPage("BlogPage");
 const slug = Astro.params.slug!;
 
 // Behind Wix's proxy the request URL is internal — the real public page URL arrives on
@@ -67,14 +69,14 @@ const head = seoTagsServiceConfig ? {} : { title: category.title || category.lab
 
   <section class="bh">
     <div class="bh__inner">
-      <a class="bh__back" href="/blog">All insights</a>
+      <a class="bh__back" href="/blog">{c.listBackLabel}</a>
       <h1 class="bh__title">{category.label}</h1>
       {category.description && <p class="bh__lead">{category.description}</p>}
     </div>
   </section>
   <section class="bf">
     <div class="bf__inner">
-      <WocraFeed client:load initialPage={page} initialCategoryId={category.id} initialCategories={categories} initialTags={tags} emptyTitle="No articles in this category yet" />
+      <WocraFeed client:load initialPage={page} initialCategoryId={category.id} initialCategories={categories} initialTags={tags} emptyTitle={c.categoryEmptyTitle} emptyBody={c.emptyBody} />
     </div>
   </section>
 </SiteLayout>

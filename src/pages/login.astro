@@ -1,16 +1,18 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import LoginForm from "../components/members/LoginForm";
-import { routes } from "@config/routes";
+import { getPage } from "@content/index";
+
+const c = await getPage("LoginPage");
 ---
 
-<SiteLayout title="Log in" description="Log in to your WOCRA account, or create one." noindex>
+<SiteLayout title={c.seoTitle} description={c.seoDescription} noindex>
   <section class="login">
     <div class="login__inner">
       <div class="login__copy">
-        <p class="login__eyebrow">MEMBERS</p>
-        <h1 class="login__title">Welcome <em>back.</em></h1>
-        <p class="login__lead">Log in to see your account. New here? Create an account on the same form, or <a href={routes.membership}>explore membership</a>.</p>
+        <p class="login__eyebrow">{c.eyebrow}</p>
+        <h1 class="login__title">{c.title} <em>{c.titleAccent}</em></h1>
+        <p class="login__lead">{c.leadBefore} <a href={c.leadLinkUrl}>{c.leadLinkLabel}</a>{c.leadAfter}</p>
       </div>
       <div class="login__form">
         <LoginForm client:only="react" />

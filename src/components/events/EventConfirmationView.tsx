@@ -10,7 +10,22 @@ import { useEventConfirmation } from "../../hooks/events/useEventConfirmation";
 
 const row = "flex justify-between gap-4 py-1";
 
-export default function EventConfirmationView({ eventsHref = "/events" }: { eventsHref?: string }) {
+interface Props {
+  eventsHref?: string;
+  /** Editorial copy from the CMS (EventsPage); the defaults are the text live today. */
+  noOrderTitle?: string;
+  browseLabel?: string;
+  goingTitle?: string;
+  backLabel?: string;
+}
+
+export default function EventConfirmationView({
+  eventsHref = "/events",
+  noOrderTitle = "No order to show",
+  browseLabel = "Browse events",
+  goingTitle = "You're going!",
+  backLabel = "Back to events",
+}: Props) {
   const [params] = useState(() => {
     if (typeof window === "undefined") return { orderNumber: "", eventId: "" };
     const q = new URLSearchParams(window.location.search);
@@ -22,9 +37,9 @@ export default function EventConfirmationView({ eventsHref = "/events" }: { even
     // Direct visit with no order in the URL — an honest state, not a fake confirmation.
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <p className="text-lg font-semibold">No order to show</p>
+        <p className="text-lg font-semibold">{noOrderTitle}</p>
         <a href={eventsHref} className="mt-4 inline-block text-sm text-foreground underline">
-          Browse events
+          {browseLabel}
         </a>
       </div>
     );
@@ -35,7 +50,7 @@ export default function EventConfirmationView({ eventsHref = "/events" }: { even
     <div className="mx-auto max-w-lg py-16">
       <div className="text-center">
         <p className="eyebrow">Order {params.orderNumber}</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{settled ? "You're going!" : "Thanks for your order"}</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{settled ? goingTitle : "Thanks for your order"}</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           {event ? `${event.title}${event.dateLabel ? ` — ${event.dateLabel}` : ""}. ` : ""}
           {order && !order.settled && order.statusLabel
@@ -131,7 +146,7 @@ export default function EventConfirmationView({ eventsHref = "/events" }: { even
 
       <div className="mt-6 text-center">
         <a href={eventsHref} className="text-sm text-muted-foreground underline">
-          Back to events
+          {backLabel}
         </a>
       </div>
     </div>

@@ -4,12 +4,14 @@ import Section from '@components/common/Section.astro';
 import { StoryDetail, verificationLabel } from '@components/common/StoryDetail';
 import { services } from '@services/index';
 import { routes } from '@config/routes';
+import { getPage } from '@content/index';
 
 // Server-rendered on request (the Wix project renders pages on the server).
 const story = await services.content.getImpactStoryBySlug(Astro.params.slug ?? '').catch(() => null);
 if (!story) {
   return new Response(null, { status: 404 });
 }
+const c = await getPage('ImpactPage');
 // Unverified stories are published for review but kept out of search results.
 const verified = story.verification === 'verified';
 ---
@@ -17,7 +19,7 @@ const verified = story.verification === 'verified';
 <BaseLayout title={story.title} description={story.context ?? story.title} type="article" noindex={!verified}>
   <Section tone="cream" compact>
     <nav aria-label="Breadcrumb" class="crumbs">
-      <a href={routes.impact}>Impact & Stories</a>
+      <a href={routes.impact}>{c.breadcrumbLabel}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{story.audienceLabel}</span>
     </nav>

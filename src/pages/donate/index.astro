@@ -3,11 +3,13 @@
 // campaign renders that campaign's page here directly (the Wix widget's default-campaign rule).
 // Keep this frontmatter; the card markup is yours to redesign (GoalProgress is the shipped part).
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getPage } from "@content/index";
 import CampaignPage from "../../components/donations/CampaignPage.astro";
 import GoalProgress from "../../components/donations/GoalProgress";
 import { fetchCampaign, fetchCampaigns } from "../../wix/donations/campaigns";
 import type { CampaignDetail, CampaignSummary } from "../../wix/donations/types";
 
+const c = await getPage("DonatePage");
 let campaigns: CampaignSummary[] = [];
 let only: CampaignDetail | null = null;
 try {
@@ -18,28 +20,28 @@ try {
 }
 ---
 
-<SiteLayout title="Donate" description="Give to WOCRA: support programs that create pathways to career and business growth for women of color." image={only?.imageUrl || undefined}>
+<SiteLayout title={c.seoTitle} description={c.seoDescription} image={only?.imageUrl || undefined}>
   {only ? (
     <CampaignPage campaign={only} />
   ) : (
     <>
-      <h1 class="mb-8 text-2xl font-semibold tracking-tight" style="padding:72px var(--gutter) 0;max-width:var(--container);margin-inline:auto;font:500 var(--fs-h2)/1.04 var(--font-serif)">Donate</h1>
+      <h1 class="mb-8 text-2xl font-semibold tracking-tight" style="padding:72px var(--gutter) 0;max-width:var(--container);margin-inline:auto;font:500 var(--fs-h2)/1.04 var(--font-serif)">{c.listTitle}</h1>
       {campaigns.length === 0 ? (
-        <p class="py-16 text-center text-muted-foreground">No campaigns yet — check back soon.</p>
+        <p class="py-16 text-center text-muted-foreground">{c.listEmpty}</p>
       ) : (
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {campaigns.map((c) => (
-            <a href={`/donate/${c.id}`} class="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-background no-underline transition-colors hover:bg-secondary">
-              {c.imageUrl && (
+          {campaigns.map((camp) => (
+            <a href={`/donate/${camp.id}`} class="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-background no-underline transition-colors hover:bg-secondary">
+              {camp.imageUrl && (
                 <div class="aspect-[16/9] bg-secondary">
-                  <img src={c.imageUrl} alt={c.name} loading="lazy" class="h-full w-full object-cover" />
+                  <img src={camp.imageUrl} alt={camp.name} loading="lazy" class="h-full w-full object-cover" />
                 </div>
               )}
               <div class="flex flex-1 flex-col gap-4 p-6">
-                <p class="text-base font-semibold text-foreground">{c.name}</p>
-                <GoalProgress goal={c.goal} compact />
+                <p class="text-base font-semibold text-foreground">{camp.name}</p>
+                <GoalProgress goal={camp.goal} compact />
                 <p class="mt-auto text-sm font-semibold text-foreground">
-                  {c.acceptsDonations ? "Donate" : c.status === "goalReached" ? "Goal reached" : "Ended"}
+                  {camp.acceptsDonations ? c.cardDonateLabel : camp.status === "goalReached" ? c.cardGoalReachedLabel : c.cardEndedLabel}
                 </p>
               </div>
             </a>

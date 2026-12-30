@@ -7,12 +7,13 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import WocraFeed from "../components/blog/WocraFeed";
 import PageHero from "@components/common/PageHero.astro";
 import Section from "@components/common/Section.astro";
-import { intros } from "@data/pages";
+import { getPage } from "@content/index";
 import { categoryPath, fetchPosts } from "../wix/blog/posts";
 import { fetchBlogCategories, fetchBlogTags } from "../wix/blog/taxonomy";
 import type { BlogCategory, BlogTag, PostPage } from "../wix/blog/types";
 import { readFailureResponse } from "../wix/blog/errors";
 
+const c = await getPage("BlogPage");
 let page: PostPage;
 let categories: BlogCategory[];
 let tags: BlogTag[];
@@ -23,9 +24,9 @@ try {
 }
 ---
 
-<SiteLayout title="Insights" description={intros.insights.lead}>
-  <PageHero intro={intros.insights} tone="cream" />
-  <Section tone="white" eyebrow="LATEST" title="From the" titleAccent="community.">
-    <WocraFeed client:load initialPage={page} initialCategories={categories} initialTags={tags} />
+<SiteLayout title={c.seoTitle} description={c.seoDescription}>
+  <PageHero intro={{ eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroAccent, lead: c.heroLead }} tone="cream" />
+  <Section tone="white" eyebrow={c.latestEyebrow} title={c.latestTitle} titleAccent={c.latestAccent}>
+    <WocraFeed client:load initialPage={page} initialCategories={categories} initialTags={tags} emptyTitle={c.emptyTitle} emptyBody={c.emptyBody} />
   </Section>
 </SiteLayout>

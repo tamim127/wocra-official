@@ -14,6 +14,11 @@ interface ReturnOnConnectionProps {
   min?: number;
   max?: number;
   initial?: number;
+  sliderLabel?: string;
+  peopleLabel?: string;
+  introsLabel?: string;
+  hoursLabel?: string;
+  pendingText?: string;
 }
 
 /**
@@ -23,15 +28,15 @@ interface ReturnOnConnectionProps {
  * documented programme data. While ratios are null the outputs show a
  * pending state, so no impact figures are invented.
  */
-export function ReturnOnConnection({ id, eyebrow, heading, headingAccent, lead, model, cta, min = 1, max = 50, initial = 10 }: ReturnOnConnectionProps) {
+export function ReturnOnConnection({ id, eyebrow, heading, headingAccent, lead, model, cta, min = 1, max = 50, initial = 10, sliderLabel = 'PEOPLE YOU’LL SEND', peopleLabel = 'people taking part', introsLabel = 'new introductions', hoursLabel = 'hours of learning', pendingText = 'Introduction and learning-hour estimates will appear once WOCRA confirms its program data.' }: ReturnOnConnectionProps) {
   const [people, setPeople] = useState(initial);
   const inputId = useId();
   const ratios = model.ratios;
 
   const outputs = [
-    { label: 'people taking part', value: String(people) },
-    { label: 'new introductions', value: ratios ? String(Math.round(people * ratios.introductionsPerPerson)) : null },
-    { label: 'hours of learning', value: ratios ? String(Math.round(people * ratios.learningHoursPerPerson)) : null },
+    { label: peopleLabel, value: String(people) },
+    { label: introsLabel, value: ratios ? String(Math.round(people * ratios.introductionsPerPerson)) : null },
+    { label: hoursLabel, value: ratios ? String(Math.round(people * ratios.learningHoursPerPerson)) : null },
   ];
 
   return (
@@ -47,7 +52,7 @@ export function ReturnOnConnection({ id, eyebrow, heading, headingAccent, lead, 
 
         <div className={styles.card}>
           <label htmlFor={inputId} className={styles.label}>
-            PEOPLE YOU’LL SEND
+            {sliderLabel}
             <span className={styles.labelValue} aria-hidden="true">
               {people}
             </span>
@@ -73,7 +78,7 @@ export function ReturnOnConnection({ id, eyebrow, heading, headingAccent, lead, 
           </div>
           {!ratios && (
             <p className={styles.pending}>
-              Introduction and learning-hour estimates will appear once WOCRA confirms its program data.
+              {pendingText}
             </p>
           )}
           {ratios && model.sourceNote && <p className={styles.pending}>{model.sourceNote}</p>}

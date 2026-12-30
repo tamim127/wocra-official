@@ -60,6 +60,8 @@ export interface Pillar {
   cta: Cta;
   imageId: string;
   imageAlt: string;
+  /** Photo resolved from the CMS (preferred over looking up imageId). */
+  image?: MediaAsset;
   theme: PillarTheme;
 }
 
@@ -74,6 +76,10 @@ export type MosaicTile =
       label: string;
       width: number;
       focalPoint?: string;
+      /** Photo resolved from the CMS (preferred over looking up imageId). */
+      image?: MediaAsset;
+      /** Where the tile links; the Instagram feed when omitted. */
+      href?: string;
     }
   | {
       id: string;
@@ -195,6 +201,8 @@ export interface FounderSpotlight {
   context: string;
   imageId: string;
   imageAlt: string;
+  /** The photo resolved from the CMS (Wix image or bundled fallback). Prefer this over `imageId`. */
+  image?: MediaAsset;
   permission: PermissionStatus;
 }
 
@@ -217,6 +225,8 @@ export interface FoundersHouse {
   paths: FoundersHousePath[];
   imageId: string;
   imageAlt: string;
+  /** The photo resolved from the CMS (Wix image or bundled fallback). Prefer this over `imageId`. */
+  image?: MediaAsset;
   badges: { window: string; ring: string };
 }
 

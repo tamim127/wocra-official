@@ -10,7 +10,7 @@ import WocraEventsIndex from "../components/events/WocraEventsIndex";
 import { fetchEventsPage } from "../wix/events/events";
 import type { EventSummary } from "../wix/events/types";
 import { allEvents } from "@utils/wixEvents";
-import { routes } from "@config/routes";
+import { getPage } from "@content/index";
 
 let events: EventSummary[] = [];
 let total = 0;
@@ -21,33 +21,34 @@ try {
   // empty state instead.
 }
 const past = await allEvents("past", 9);
+const c = await getPage("EventsPage");
 ---
 
-<SiteLayout title="Events" description="Upcoming WOCRA events: WOCRA Live, We Should Know Each Other networking, the B.I.G. Summit and more. Register or RSVP online.">
+<SiteLayout title={c.seoTitle} description={c.seoDescription}>
   <PageHero
     intro={{
-      eyebrow: "EVENTS · REGISTER AND RSVP",
-      title: "Find your next",
-      titleAccent: "WOCRA gathering.",
-      lead: "Register for WOCRA Live sessions, We Should Know Each Other networking and the B.I.G. Summit.",
+      eyebrow: c.heroEyebrow,
+      title: c.heroTitle,
+      titleAccent: c.heroAccent,
+      lead: c.heroLead,
     }}
   />
 
-  <Section id="upcoming" tone="white" eyebrow="UPCOMING" title="Upcoming" titleAccent="events.">
+  <Section id="upcoming" tone="white" eyebrow={c.upcomingEyebrow} title={c.upcomingTitle} titleAccent={c.upcomingAccent}>
     <WocraEventsIndex
       client:load
       initialEvents={events}
       initialTotal={total}
-      emptyTitle="No upcoming events are published right now"
-      emptyBody="New dates are announced here first. Join the list and we will let you know."
-      emptyActionHref={routes.join}
-      emptyActionLabel="Join the list"
+      emptyTitle={c.emptyTitle}
+      emptyBody={c.emptyBody}
+      emptyActionHref={c.emptyButtonLink}
+      emptyActionLabel={c.emptyButtonLabel}
     />
   </Section>
 
   {
     past && past.length > 0 && (
-      <Section id="past" eyebrow="RECENT" title="Past" titleAccent="events.">
+      <Section id="past" eyebrow={c.pastEyebrow} title={c.pastTitle} titleAccent={c.pastAccent}>
         <EventList events={past} />
       </Section>
     )

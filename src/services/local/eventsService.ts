@@ -1,8 +1,4 @@
 import type { EventsService } from '@app-types/services';
-import { summit } from '@data/programs';
+import { getSummit } from '../cms/summit';
 
-export const localEventsService: EventsService = {
-  async getSummit() {
-    return structuredClone(summit);
-  },
-};
+export const localEventsService: EventsService = { getSummit };

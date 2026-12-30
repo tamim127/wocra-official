@@ -1,18 +1,20 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import AccountPage from "../components/members/AccountPage";
-import { routes } from "@config/routes";
+import { getPage } from "@content/index";
+
+const c = await getPage("AccountPage");
 ---
 
-<SiteLayout title="My account" noindex>
+<SiteLayout title={c.seoTitle} noindex>
   <section class="acct">
     <div class="acct__inner">
-      <p class="acct__eyebrow">MY ACCOUNT</p>
-      <h1 class="acct__title">Your <em>WOCRA</em> account</h1>
+      <p class="acct__eyebrow">{c.eyebrow}</p>
+      <h1 class="acct__title">{c.titleBefore} <em>{c.titleAccent}</em> {c.titleAfter}</h1>
       <div class="acct__body">
         <AccountPage client:only="react" />
       </div>
-      <p class="acct__links"><a href={routes.membership}>Membership options</a> · <a href={routes.events}>Upcoming events</a></p>
+      <p class="acct__links"><a href={c.link1Url}>{c.link1Label}</a> · <a href={c.link2Url}>{c.link2Label}</a></p>
     </div>
   </section>
 </SiteLayout>

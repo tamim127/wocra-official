@@ -8,12 +8,13 @@ interface FoundersFeatureProps {
   house: FoundersHouse;
   houseImage: MediaAsset | null;
   logoSrc: string;
+  kicker?: string;
   /** Hide the curved top divider (used when the section starts a page). */
   divider?: boolean;
 }
 
 /** Founder spotlight + The Founders House teaser (sand band with arch photo). */
-export function FoundersFeature({ spotlight, spotlightImage, house, houseImage, logoSrc, divider = true }: FoundersFeatureProps) {
+export function FoundersFeature({ spotlight, spotlightImage, house, houseImage, logoSrc, kicker = 'FOUNDER SPOTLIGHT', divider = true }: FoundersFeatureProps) {
   return (
     <section className={styles.section}>
       {divider && (
@@ -39,8 +40,8 @@ export function FoundersFeature({ spotlight, spotlightImage, house, houseImage, 
             </div>
             <div className={styles.spotCopy}>
               <p className={styles.kicker}>
-                <span aria-hidden="true">F O U N D E R &nbsp; S P O T L I G H T</span>
-                <span className="sr-only">Founder spotlight</span>
+                <span aria-hidden="true">{kicker.split("").map((ch) => (ch === " " ? "\u00a0" : ch)).join(" ")}</span>
+                <span className="sr-only">{kicker.charAt(0) + kicker.slice(1).toLowerCase()}</span>
               </p>
               <h2 className={styles.name}>{spotlight.name}</h2>
               <p className={styles.business}>{spotlight.business}</p>

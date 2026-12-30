@@ -5,11 +5,20 @@
 // import to YOUR confirmation component if you design one.
 import SiteLayout from "../layouts/SiteLayout.astro";
 import EventConfirmationView from "../components/events/EventConfirmationView";
+import { getPage } from "@content/index";
+
+const c = await getPage("EventsPage");
 ---
 
-<SiteLayout title="Your registration" noindex>
+<SiteLayout title={c.confirmationSeoTitle} noindex>
   <section class="wrap">
-    <EventConfirmationView client:only="react" />
+    <EventConfirmationView
+      client:only="react"
+      noOrderTitle={c.confirmationNoOrderTitle}
+      browseLabel={c.confirmationBrowseLabel}
+      goingTitle={c.confirmationGoingTitle}
+      backLabel={c.confirmationBackLabel}
+    />
   </section>
 </SiteLayout>
 

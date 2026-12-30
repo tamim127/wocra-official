@@ -9,18 +9,30 @@ export interface DonationReceiptProps {
   /** Where "Back to campaigns" points. */
   campaignsHref?: string;
   className?: string;
+  /** Editorial copy from the CMS (DonatePage); the defaults are the text live today. */
+  noOrderTitle?: string;
+  noOrderBody?: string;
+  noOrderLink?: string;
+  backLabel?: string;
 }
 
-export default function DonationReceipt({ campaignsHref = "/donate", className = "mx-auto max-w-lg py-16 text-center" }: DonationReceiptProps) {
+export default function DonationReceipt({
+  campaignsHref = "/donate",
+  className = "mx-auto max-w-lg py-16 text-center",
+  noOrderTitle = "Your support matters",
+  noOrderBody = "This page alone is not a payment confirmation. Explore a campaign to give, or check your checkout confirmation if you just returned.",
+  noOrderLink = "See the campaigns",
+  backLabel = "Back to campaigns",
+}: DonationReceiptProps) {
   const { orderId, loading, receipt } = useDonationReceipt();
 
   if (!orderId) {
     return (
       <div className={className}>
-        <h1 className="text-2xl font-semibold tracking-tight">Your support matters</h1>
-        <p className="mt-3 text-sm text-muted-foreground">This page alone is not a payment confirmation. Explore a campaign to give, or check your checkout confirmation if you just returned.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{noOrderTitle}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{noOrderBody}</p>
         <a href={campaignsHref} className="mt-6 inline-block text-sm text-foreground underline">
-          See the campaigns
+          {noOrderLink}
         </a>
       </div>
     );
@@ -40,7 +52,7 @@ export default function DonationReceipt({ campaignsHref = "/donate", className =
       )}
       {!receipt && !loading && <p className="mt-3 text-sm text-muted-foreground">Donation details could not be verified here. If you completed checkout, check its confirmation before trying again.</p>}
       <a href={campaignsHref} className="mt-6 inline-block text-sm text-muted-foreground underline">
-        Back to campaigns
+        {backLabel}
       </a>
     </div>
   );

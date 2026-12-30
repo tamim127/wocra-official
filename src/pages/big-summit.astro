@@ -7,31 +7,34 @@ import FormSection from '@components/common/FormSection.astro';
 import { ErrorState, EmptyState } from '@components/common/States';
 import { SummitFeature } from '@components/sections/home/SummitFeature';
 import { services } from '@services/index';
-import { routes } from '@config/routes';
-import { intros } from '@data/pages';
+import { asset, getPage } from '@content/index';
 import { load } from '@utils/result';
 import { eventsByTitle, SUMMIT_TITLE } from '@utils/wixEvents';
 
-const intro = intros.summit;
-const [summitR, boothImg, upcoming, past] = await Promise.all([
+const [c, summitR, upcoming, past] = await Promise.all([
+  getPage('BigSummitPage'),
   load(() => services.events.getSummit()),
-  services.content.getMedia('summit-session').catch(() => null),
   eventsByTitle(SUMMIT_TITLE, 'upcoming'),
   eventsByTitle(SUMMIT_TITLE, 'past'),
 ]);
+const boothImg = asset(c.heroImage, c.heroImageAlt, 'center 22%');
 const summit = summitR.ok ? summitR.data : null;
 ---
 
-<BaseLayout title="B.I.G. Summit" description={intro.lead}>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
   {
     summit ? (
       <SummitFeature
         as="h1"
+        titleLine1={c.heroTitleLine1}
+        titleLine2={c.heroTitleLine2}
+        datesFallback={c.heroDatesFallback}
+        stripText={c.heroStripText}
         summit={summit}
         background={boothImg}
-        notifyCta={{ label: 'Get Notified', href: '#updates' }}
-        recapCta={{ label: '2026 Recap', href: '#recap' }}
-        updatesCta={{ label: 'Sign up for updates', href: '#updates' }}
+        notifyCta={{ label: c.heroNotifyLabel, href: '#updates' }}
+        recapCta={{ label: c.heroRecapLabel, href: '#recap' }}
+        updatesCta={{ label: c.heroUpdatesLabel, href: '#updates' }}
       />
     ) : (
       <Section>
@@ -43,22 +46,22 @@ const summit = summitR.ok ? summitR.data : null;
 
   {
     summit && (
-      <Section eyebrow="THE EXPERIENCE" title={summit.formatSummary}>
+      <Section eyebrow={c.experienceEyebrow} title={summit.formatSummary}>
         <FeatureList items={summit.experience} />
       </Section>
     )
   }
 
-  <Section id="schedule" tone="white" eyebrow="SCHEDULE" title="Dates &" titleAccent="registration.">
+  <Section id="schedule" tone="white" eyebrow={c.scheduleEyebrow} title={c.scheduleTitle} titleAccent={c.scheduleTitleAccent}>
     <EventList
       events={upcoming}
-      emptyTitle="Summit dates will be announced"
-      emptyBody="Dates, venue, and registration open once they are confirmed. Sign up and you will be the first to know."
+      emptyTitle={c.scheduleEmptyTitle}
+      emptyBody={c.scheduleEmptyBody}
       updatesHref="#updates"
     />
   </Section>
 
-  <Section id="recap" tone="sand" eyebrow="LOOKING BACK" title="Summit" titleAccent="recaps.">
+  <Section id="recap" tone="sand" eyebrow={c.recapEyebrow} title={c.recapTitle} titleAccent={c.recapTitleAccent}>
     {
       !summit ? (
         <ErrorState title="Recaps couldn’t load" />
@@ -77,8 +80,8 @@ const summit = summitR.ok ? summitR.data : null;
                     <li>{h}</li>
                   ))}
                 </ul>
-                <a class="tlink recap__link" href={routes.impact}>
-                  Stories from the Summit
+                <a class="tlink recap__link" href={c.recapLinkHref}>
+                  {c.recapLinkLabel}
                 </a>
               </div>
             </article>
@@ -89,7 +92,7 @@ const summit = summitR.ok ? summitR.data : null;
     {
       past && past.length > 0 && (
         <div class="recap-events">
-          <h3 class="recap-events__title">Past Summit events</h3>
+          <h3 class="recap-events__title">{c.pastEventsTitle}</h3>
           <EventList events={past} />
         </div>
       )
@@ -99,11 +102,11 @@ const summit = summitR.ok ? summitR.data : null;
   <FormSection
     id="updates"
     form="updates"
-    eyebrow="BE FIRST TO KNOW"
-    title="Get Summit"
-    titleAccent="updates."
-    lead="Registration, speakers and venue news for the next B.I.G. Summit."
-    submitText="Get Summit updates"
+    eyebrow={c.updatesEyebrow}
+    title={c.updatesTitle}
+    titleAccent={c.updatesTitleAccent}
+    lead={c.updatesLead}
+    submitText={c.updatesSubmit}
     tone="ink"
   />
 </BaseLayout>

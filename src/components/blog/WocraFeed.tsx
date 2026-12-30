@@ -12,10 +12,11 @@ interface Props {
   initialCategories?: BlogCategory[];
   initialTags?: BlogTag[];
   emptyTitle?: string;
+  emptyBody?: string;
 }
 
 /** Insights feed: live Wix Blog posts in the WOCRA design. Filters and paging run on Wix. */
-export default function WocraFeed({ emptyTitle, ...props }: Props) {
+export default function WocraFeed({ emptyTitle, emptyBody, ...props }: Props) {
   const { posts, categories, activeCategoryId, hasMore, loadMore, loadingMore, error } = useBlogFeed(props);
   const withPosts = categories.filter((c) => c.postCount > 0);
 
@@ -47,7 +48,7 @@ export default function WocraFeed({ emptyTitle, ...props }: Props) {
           ))}
         </ul>
       ) : posts.length === 0 ? (
-        !error && <EmptyState title={emptyTitle ?? 'The first insights are on the way'}>New articles appear here as soon as they are published.</EmptyState>
+        !error && <EmptyState title={emptyTitle ?? 'The first insights are on the way'}>{emptyBody ?? 'New articles appear here as soon as they are published.'}</EmptyState>
       ) : (
         <ul className={styles.grid}>
           {posts.map((p) => (

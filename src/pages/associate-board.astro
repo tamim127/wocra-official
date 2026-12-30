@@ -6,29 +6,30 @@ import FeatureList from '@components/common/FeatureList.astro';
 import FormSection from '@components/common/FormSection.astro';
 import { Button } from '@components/ui/Button';
 import { StatusNotice } from '@components/common/States';
-import { associateBoard, intros } from '@data/pages';
+import { getList, getPage } from '@content/index';
 
-const intro = intros.associateBoard;
+const [c, contributions, timeline] = await Promise.all([getPage('AssociateBoardPage'), getList('AssociateBoardContributions'), getList('AssociateBoardTimeline')]);
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
 ---
 
-<BaseLayout title="Associate Board" description={intro.lead}>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
   <PageHero intro={intro}>
-    <Button href="#interest" variant="gold">Express interest</Button>
+    <Button href="#interest" variant="gold">{c.heroButtonLabel}</Button>
   </PageHero>
 
-  <Section eyebrow="PURPOSE" title="Leadership in" titleAccent="service." layout="split">
-    <p class="ab__lead">{associateBoard.purpose}</p>
-    <p class="ab__note">{associateBoard.distinction}</p>
+  <Section eyebrow={c.purposeEyebrow} title={c.purposeTitle} titleAccent={c.purposeTitleAccent} layout="split">
+    <p class="ab__lead">{c.purpose}</p>
+    <p class="ab__note">{c.distinction}</p>
   </Section>
 
-  <Section tone="white" eyebrow="WHAT MEMBERS DO" title="Contribute, develop," titleAccent="connect.">
-    <FeatureList items={associateBoard.contributions} />
+  <Section tone="white" eyebrow={c.membersEyebrow} title={c.membersTitle} titleAccent={c.membersTitleAccent}>
+    <FeatureList items={contributions} />
   </Section>
 
-  <Section tone="sand" eyebrow="TIMELINE" title="What’s" titleAccent="next.">
+  <Section tone="sand" eyebrow={c.timelineEyebrow} title={c.timelineTitle} titleAccent={c.timelineTitleAccent}>
     <ol class="timeline">
       {
-        associateBoard.timeline.map((step) => (
+        timeline.map((step) => (
           <li>
             <span class="timeline__label">{step.label}</span>
             <span class="timeline__body">{step.body}</span>
@@ -37,18 +38,18 @@ const intro = intros.associateBoard;
       }
     </ol>
     <div class="ab__pending">
-      <StatusNotice>{associateBoard.pendingDetails}</StatusNotice>
+      <StatusNotice>{c.pendingDetails}</StatusNotice>
     </div>
   </Section>
 
   <FormSection
     id="interest"
     form="contact"
-    eyebrow="EXPRESS INTEREST"
-    title="Interested in the"
-    titleAccent="Associate Board?"
-    lead="Tell us about your experience and why the Associate Board interests you. Selection details will be shared once approved."
-    submitText="Express interest"
+    eyebrow={c.formEyebrow}
+    title={c.formTitle}
+    titleAccent={c.formTitleAccent}
+    lead={c.formLead}
+    submitText={c.formSubmit}
     tone="ink"
   />
 </BaseLayout>

@@ -2,19 +2,21 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import PageHero from '@components/common/PageHero.astro';
 import { Button } from '@components/ui/Button';
-import { routes } from '@config/routes';
+import { getPage } from '@content/index';
+
+const c = await getPage('NotFoundPage');
 ---
 
-<BaseLayout title="Page not found" noindex>
+<BaseLayout title={c.seoTitle} noindex>
   <PageHero
     intro={{
-      eyebrow: 'PAGE NOT FOUND',
-      title: 'This page has',
-      titleAccent: 'moved on.',
-      lead: 'The page you were looking for doesn’t exist, or it may have moved when WOC Retail Alliance became WOC Rise & Advance.',
+      eyebrow: c.heroEyebrow,
+      title: c.heroTitle,
+      titleAccent: c.heroAccent,
+      lead: c.heroLead,
     }}
   >
-    <Button href={routes.home} variant="gold">Go to the homepage</Button>
-    <Button href={routes.programs} variant="line">Programs & Events</Button>
+    <Button href={c.button1Url} variant="gold">{c.button1Label}</Button>
+    <Button href={c.button2Url} variant="line">{c.button2Label}</Button>
   </PageHero>
 </BaseLayout>

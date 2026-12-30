@@ -6,12 +6,14 @@
 // fetched SERVER-SIDE with the tag filter and seeded together with the filter id. An unknown slug is
 // a real 404 (Wix's router answers 200 + empty feed; on a headless site that page does not exist).
 import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { getPage } from "@content/index";
 import WocraFeed from "../../../components/blog/WocraFeed";
 import { categoryPath, fetchPosts } from "../../../wix/blog/posts";
 import { fetchBlogCategories, fetchBlogTags, fetchTagBySlug } from "../../../wix/blog/taxonomy";
 import type { BlogCategory, BlogTag, PostPage } from "../../../wix/blog/types";
 import { readFailureResponse } from "../../../wix/blog/errors";
 
+const c = await getPage("BlogPage");
 const slug = Astro.params.slug!;
 
 let tag: BlogTag;
@@ -29,13 +31,13 @@ try {
 <SiteLayout title={tag.label}>
   <section class="bh">
     <div class="bh__inner">
-      <a class="bh__back" href="/blog">All insights</a>
+      <a class="bh__back" href="/blog">{c.listBackLabel}</a>
       <h1 class="bh__title">{tag.label}</h1>
     </div>
   </section>
   <section class="bf">
     <div class="bf__inner">
-      <WocraFeed client:load initialPage={page} initialTagId={tag.id} initialCategories={categories} initialTags={tags} emptyTitle="No articles with this tag yet" />
+      <WocraFeed client:load initialPage={page} initialTagId={tag.id} initialCategories={categories} initialTags={tags} emptyTitle={c.tagEmptyTitle} emptyBody={c.emptyBody} />
     </div>
   </section>
 </SiteLayout>

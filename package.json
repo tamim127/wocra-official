@@ -36,7 +36,8 @@
     "gsap": "^3.15.1",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
-    "@wix/members": "^1.0.511"
+    "@wix/members": "^1.0.511",
+    "@wix/data": "^1.0.512"
   },
   "devDependencies": {
     "@astrojs/react": "^6.0.6",

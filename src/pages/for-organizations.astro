@@ -7,24 +7,25 @@ import { Button } from '@components/ui/Button';
 import { ErrorState } from '@components/common/States';
 import { ReturnOnConnection } from '@components/sections/home/ReturnOnConnection';
 import { services } from '@services/index';
-import { intros } from '@data/pages';
+import { asset, getPage } from '@content/index';
 import { load } from '@utils/result';
 
-const intro = intros.organizations;
-const [pathsR, returnR, image] = await Promise.all([
+const [c, pathsR, returnR] = await Promise.all([
+  getPage('ForOrganizationsPage'),
   load(() => services.content.getOrgPaths()),
   load(() => services.content.getReturnModel()),
-  services.content.getMedia('summit-atlanta-group').catch(() => null),
 ]);
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
+const image = asset(c.heroImage, c.heroImageAlt, 'center 30%');
 ---
 
-<BaseLayout title="For Organizations" description={intro.lead}>
-  <PageHero intro={intro} image={image} imageAlt="Four women smiling together at the B.I.G. Summit in Atlanta">
-    <Button href="#contact" variant="gold">Start a Conversation</Button>
-    <Button href="#return" variant="line">Calculate Your Return</Button>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
+  <PageHero intro={intro} image={image} imageAlt={c.heroImageAlt}>
+    <Button href="#contact" variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href="#return" variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
-  <Section id="ways-to-partner" eyebrow="WAYS TO PARTNER" title="Built with organizations that" titleAccent="open doors.">
+  <Section id="ways-to-partner" eyebrow={c.pathsEyebrow} title={c.pathsTitle} titleAccent={c.pathsTitleAccent}>
     {
       pathsR.ok ? (
         <ul class="paths">
@@ -50,12 +51,17 @@ const [pathsR, returnR, image] = await Promise.all([
       <ReturnOnConnection
         client:visible
         id="return"
-        eyebrow="RETURN ON CONNECTION"
-        heading="What will your organization"
-        headingAccent="get back?"
-        lead="Move the slider to plan your cohort. Then talk with us about the program that fits."
+        eyebrow={c.returnEyebrow}
+        heading={c.returnTitle}
+        headingAccent={c.returnTitleAccent}
+        lead={c.returnLead}
         model={returnR.data}
-        cta={{ label: 'Start a Conversation', href: '#contact' }}
+        sliderLabel={c.returnSliderLabel}
+        peopleLabel={c.returnPeopleLabel}
+        introsLabel={c.returnIntrosLabel}
+        hoursLabel={c.returnHoursLabel}
+        pendingText={c.returnPendingText}
+        cta={{ label: c.returnButtonLabel, href: '#contact' }}
       />
     )
   }
@@ -63,21 +69,21 @@ const [pathsR, returnR, image] = await Promise.all([
   <FormSection
     id="contact"
     form="organizationInquiry"
-    eyebrow="START A CONVERSATION"
-    title="Request a"
-    titleAccent="proposal."
-    lead="Tell us about your organization and what you would like to explore: speaking, training, mentorship or founder development."
-    submitText="Request a proposal"
+    eyebrow={c.contactEyebrow}
+    title={c.contactTitle}
+    titleAccent={c.contactTitleAccent}
+    lead={c.contactLead}
+    submitText={c.contactSubmit}
     tone="white"
   />
   <FormSection
     id="speaking"
     form="contact"
-    eyebrow="SPEAKING"
-    title="Invite WOCRA"
-    titleAccent="to speak."
-    lead="Share the event, the audience and the date. Keynotes cover leadership, AI and career growth."
-    submitText="Send speaking request"
+    eyebrow={c.speakingEyebrow}
+    title={c.speakingTitle}
+    titleAccent={c.speakingTitleAccent}
+    lead={c.speakingLead}
+    submitText={c.speakingSubmit}
     tone="cream"
   />
 </BaseLayout>

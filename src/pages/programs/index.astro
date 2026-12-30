@@ -10,29 +10,30 @@ import { ProgramsGrid } from '@components/sections/home/ProgramsGrid';
 import { SummitFeature } from '@components/sections/home/SummitFeature';
 import { services } from '@services/index';
 import { routes } from '@config/routes';
-import { intros } from '@data/pages';
+import { getPage, asset } from '@content/index';
 import { load } from '@utils/result';
 import { allEvents } from '@utils/wixEvents';
 
-const intro = intros.programs;
-const [programsR, summitR, boothImg, upcoming, past] = await Promise.all([
+const [c, programsR, summitR, upcoming, past] = await Promise.all([
+  getPage('ProgramsPage'),
   load(() => services.content.getPrograms()),
   load(() => services.events.getSummit()),
-  services.content.getMedia('grow-leader').catch(() => null),
   allEvents('upcoming'),
   allEvents('past', 6),
 ]);
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
+const boothImg = asset(c.summitImage, c.summitImageAlt, 'center 25%');
 ---
 
-<BaseLayout title="Programs & Events" description={intro.lead}>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
   <PageHero intro={intro}>
-    <Button href="#upcoming" variant="gold">Upcoming events</Button>
-    <Button href="#updates" variant="line">Get updates</Button>
+    <Button href={c.heroPrimaryHref} variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href={c.heroSecondaryHref} variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
   {
     programsR.ok ? (
-      <ProgramsGrid id="programs" heading="Our" headingAccent="programs." programs={programsR.data} programHref={routes.program} />
+      <ProgramsGrid id="programs" heading={c.programsHeading} headingAccent={c.programsHeadingAccent} programs={programsR.data} programHref={routes.program} />
     ) : (
       <Section>
         <ErrorState title="Programs couldn’t load" />
@@ -40,14 +41,14 @@ const [programsR, summitR, boothImg, upcoming, past] = await Promise.all([
     )
   }
 
-  <Section id="upcoming" tone="white" eyebrow="UPCOMING" title="Events &" titleAccent="dates.">
+  <Section id="upcoming" tone="white" eyebrow={c.upcomingEyebrow} title={c.upcomingTitle} titleAccent={c.upcomingTitleAccent}>
     <EventList events={upcoming} updatesHref="#updates" />
-    <p class="all-events"><a class="tlink" href={routes.events}>All events</a></p>
+    <p class="all-events"><a class="tlink" href={routes.events}>{c.allEventsLabel}</a></p>
   </Section>
 
   {
     past && past.length > 0 && (
-      <Section id="past" eyebrow="RECENT" title="Past" titleAccent="events.">
+      <Section id="past" eyebrow={c.pastEyebrow} title={c.pastTitle} titleAccent={c.pastTitleAccent}>
         <EventList events={past} />
       </Section>
     )
@@ -58,9 +59,9 @@ const [programsR, summitR, boothImg, upcoming, past] = await Promise.all([
       <SummitFeature
         summit={summitR.data}
         background={boothImg}
-        notifyCta={{ label: 'Get Notified', href: `${routes.summit}#updates` }}
-        recapCta={{ label: '2026 Recap', href: `${routes.summit}#recap` }}
-        updatesCta={{ label: 'Summit details', href: routes.summit }}
+        notifyCta={{ label: c.summitNotifyLabel, href: c.summitNotifyHref }}
+        recapCta={{ label: c.summitRecapLabel, href: c.summitRecapHref }}
+        updatesCta={{ label: c.summitDetailsLabel, href: c.summitDetailsHref }}
       />
     )
   }
@@ -68,10 +69,10 @@ const [programsR, summitR, boothImg, upcoming, past] = await Promise.all([
   <FormSection
     id="updates"
     form="updates"
-    eyebrow="STAY INFORMED"
-    title="Get program"
-    titleAccent="updates."
-    lead="New dates, programs and founder opportunities, by email."
+    eyebrow={c.updatesEyebrow}
+    title={c.updatesTitle}
+    titleAccent={c.updatesTitleAccent}
+    lead={c.updatesLead}
     submitText="Get updates"
     tone="cream"
   />

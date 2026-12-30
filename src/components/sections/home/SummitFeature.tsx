@@ -10,12 +10,16 @@ interface SummitFeatureProps {
   notifyCta: Cta;
   recapCta: Cta;
   updatesCta: Cta;
+  titleLine1?: string;
+  titleLine2?: string;
+  datesFallback?: string;
+  stripText?: string;
   /** Heading level — h2 on the homepage, h1 when used as a page hero. */
   as?: 'h1' | 'h2';
 }
 
 /** B.I.G. Summit feature band. Dates show only once confirmed. */
-export function SummitFeature({ summit, background, notifyCta, recapCta, updatesCta, as: Heading = 'h2' }: SummitFeatureProps) {
+export function SummitFeature({ summit, background, notifyCta, recapCta, updatesCta, titleLine1 = 'B.I.G.', titleLine2 = 'Summit', datesFallback = 'Dates to come.', stripText = 'Be first to know when registration opens', as: Heading = 'h2' }: SummitFeatureProps) {
   const edition = summit.nextEdition;
   const placeYear = [edition.city, edition.year].filter(Boolean).join(' · ');
   const dates = formatDateRange(edition.startsAt, edition.endsAt, '');
@@ -32,15 +36,15 @@ export function SummitFeature({ summit, background, notifyCta, recapCta, updates
           {summit.eyebrow}
         </Eyebrow>
         <Heading className={styles.title}>
-          B.I.G.
+          {titleLine1}
           <br />
-          <span className={styles.titleAccent}>Summit</span>
+          <span className={styles.titleAccent}>{titleLine2}</span>
         </Heading>
         <div className={styles.row}>
           <div>
             <p className={styles.place}>{placeYear}</p>
             <p className={styles.summary}>
-              {summit.formatSummary} {dates ? dates : 'Dates to come.'}
+              {summit.formatSummary} {dates ? dates : datesFallback}
             </p>
           </div>
           <div className={styles.ctas}>
@@ -55,7 +59,7 @@ export function SummitFeature({ summit, background, notifyCta, recapCta, updates
       </div>
       <div className={styles.strip}>
         <div className={styles.stripInner}>
-          <span>Be first to know when registration opens</span>
+          <span>{stripText}</span>
           <a href={updatesCta.href}>{updatesCta.label} →</a>
         </div>
       </div>

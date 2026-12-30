@@ -6,8 +6,7 @@
 import DonateForm from "./DonateForm";
 import GoalProgress from "./GoalProgress";
 import type { CampaignDetail } from "../../wix/donations/types";
-import { intros } from "@data/pages";
-import { routes } from "@config/routes";
+import { getPage } from "@content/index";
 
 interface Props {
   campaign: CampaignDetail;
@@ -16,20 +15,21 @@ interface Props {
   /** h1 on the donate pages. */
   headingLevel?: "h1" | "h2";
 }
-const { campaign, story = intros.donate.lead, headingLevel: Heading = "h1" } = Astro.props;
+const c = await getPage("DonatePage");
+const { campaign, story = c.heroLead, headingLevel: Heading = "h1" } = Astro.props;
 const closed =
   campaign.status === "goalReached"
-    ? "This campaign has reached its goal. Thank you to everyone who gave."
+    ? c.closedGoalReached
     : campaign.status === "expired"
-      ? "This campaign has ended. Thank you to everyone who gave."
+      ? c.closedExpired
       : "";
 ---
 
 <section class="cp">
   <div class="cp__inner">
     <div class="cp__story">
-      <p class="cp__eyebrow">{intros.donate.eyebrow}</p>
-      <Heading class="cp__title">{`${intros.donate.title} `}<em>{intros.donate.titleAccent}</em></Heading>
+      <p class="cp__eyebrow">{c.heroEyebrow}</p>
+      <Heading class="cp__title">{`${c.heroTitle} `}<em>{c.heroAccent}</em></Heading>
       <p class="cp__campaign">{campaign.name}</p>
       {campaign.imageUrl && (
         <div class="cp__media">
@@ -38,8 +38,8 @@ const closed =
       )}
       {story && <p class="cp__lead">{story}</p>}
       <ul class="cp__ways">
-        <li><a class="tlink" href={routes.partner}>Sponsor a program</a></li>
-        <li><a class="tlink" href={`${routes.organizations}#speaking`}>Volunteer your expertise</a></li>
+        <li><a class="tlink" href={c.waysSponsorUrl}>{c.waysSponsorLabel}</a></li>
+        <li><a class="tlink" href={c.waysVolunteerUrl}>{c.waysVolunteerLabel}</a></li>
       </ul>
     </div>
     <aside class="cp__give">
@@ -47,7 +47,7 @@ const closed =
       <DonateForm client:load campaign={campaign}>
         <p class="cp__closed">{closed}</p>
       </DonateForm>
-      <p class="cp__note">Payment is completed on Wix’s secure checkout.</p>
+      <p class="cp__note">{c.paymentNote}</p>
     </aside>
   </div>
 </section>

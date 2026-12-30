@@ -12,9 +12,14 @@ interface FooterProps {
   tagline: string;
   domainLabel: string;
   year: number;
+  supportHeading?: string;
+  supportText?: string;
+  donateLabel?: string;
+  privacyLabel?: string;
+  wordmark?: string;
 }
 
-export function Footer({ columns, logoSrc, donateHref, privacyHref, fullName, formerName, tagline, domainLabel, year }: FooterProps) {
+export function Footer({ columns, logoSrc, donateHref, privacyHref, fullName, formerName, tagline, domainLabel, year, supportHeading = 'SUPPORT THE MISSION', supportText = 'Your gift creates pathways to career and business growth.', donateLabel = 'Donate', privacyLabel = 'Privacy', wordmark = 'WOCRA' }: FooterProps) {
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -36,10 +41,10 @@ export function Footer({ columns, logoSrc, donateHref, privacyHref, fullName, fo
             </nav>
           ))}
           <div className={styles.support}>
-            <span className={styles.heading}>SUPPORT THE MISSION</span>
-            <p className={styles.supportText}>Your gift creates pathways to career and business growth.</p>
+            <span className={styles.heading}>{supportHeading}</span>
+            <p className={styles.supportText}>{supportText}</p>
             <Button href={donateHref} variant="gold">
-              Donate
+              {donateLabel}
             </Button>
           </div>
         </div>
@@ -47,7 +52,7 @@ export function Footer({ columns, logoSrc, donateHref, privacyHref, fullName, fo
         <div className={styles.brandRow}>
           <img src={logoSrc} alt="" width={200} height={113} className={styles.mark} loading="lazy" />
           <div>
-            <p className={styles.wordmark}>WOCRA</p>
+            <p className={styles.wordmark}>{wordmark}</p>
             <p className={styles.tag}>
               {fullName} · {tagline}
             </p>
@@ -58,7 +63,7 @@ export function Footer({ columns, logoSrc, donateHref, privacyHref, fullName, fo
           <span>
             © {year} {fullName} · Formerly {formerName} · {domainLabel}
           </span>
-          <a href={privacyHref}>Privacy</a>
+          <a href={privacyHref}>{privacyLabel}</a>
         </div>
       </div>
     </footer>

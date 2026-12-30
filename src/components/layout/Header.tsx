@@ -15,6 +15,9 @@ interface HeaderProps {
   linkedinUrl: string;
   joinHref: string;
   donateHref: string;
+  joinLabel?: string;
+  linkedinLabel?: string;
+  donateLabel?: string;
 }
 
 function isActive(href: string, currentPath: string) {
@@ -26,7 +29,7 @@ function isActive(href: string, currentPath: string) {
  * Sticky site header with primary nav, LinkedIn + Join actions, and a
  * full-screen menu (dialog) for small screens.
  */
-export function Header({ nav, secondary, currentPath, logoSrc, menuImage, linkedinUrl, joinHref, donateHref }: HeaderProps) {
+export function Header({ nav, secondary, currentPath, logoSrc, menuImage, linkedinUrl, joinHref, donateHref, joinLabel = 'Join Our Community', linkedinLabel = 'Follow on LinkedIn', donateLabel = 'Donate' }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // The member control reads browser session state, so it appears after the first client render
@@ -108,14 +111,14 @@ export function Header({ nav, secondary, currentPath, logoSrc, menuImage, linked
             {memberReady && <MemberMenu accountHref="/account" />}
             <Button href={linkedinUrl} external variant="line" size="sm" aria-label="Follow WOCRA on LinkedIn" className={styles.linkedin}>
               <LinkedInIcon />
-              <span className={styles.linkedinText}>Follow on LinkedIn</span>
+              <span className={styles.linkedinText}>{linkedinLabel}</span>
             </Button>
             <Button href={joinHref} variant="gold" size="sm" className={styles.join}>
-              <span className={styles.joinLong}>Join Our Community</span>
+              <span className={styles.joinLong}>{joinLabel}</span>
               <span className={styles.joinShort} aria-hidden="true">
                 Join
               </span>
-              <span className={`sr-only ${styles.joinShortSr}`}>Join Our Community</span>
+              <span className={`sr-only ${styles.joinShortSr}`}>{joinLabel}</span>
             </Button>
             <button
               ref={openerRef}
@@ -157,13 +160,13 @@ export function Header({ nav, secondary, currentPath, logoSrc, menuImage, linked
             </nav>
             <div className={styles.menuFoot}>
               <a className="tlink" href={joinHref} onClick={() => setOpen(false)}>
-                Join Our Community
+                {joinLabel}
               </a>
               <a className="tlink" href={linkedinUrl} target="_blank" rel="noopener noreferrer">
-                Follow on LinkedIn
+                {linkedinLabel}
               </a>
               <a className="tlink" href={donateHref}>
-                Donate
+                {donateLabel}
               </a>
             </div>
           </div>

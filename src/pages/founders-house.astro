@@ -7,19 +7,19 @@ import FormSection from '@components/common/FormSection.astro';
 import { Button } from '@components/ui/Button';
 import { ErrorState } from '@components/common/States';
 import { services } from '@services/index';
-import { intros } from '@data/pages';
+import { asset, getPage } from '@content/index';
 import { load } from '@utils/result';
 
-const intro = intros.foundersHouse;
-const houseR = await load(() => services.content.getFoundersHouse());
+const [c, houseR] = await Promise.all([getPage('FoundersHousePage'), load(() => services.content.getFoundersHouse())]);
 const house = houseR.ok ? houseR.data : null;
-const image = house ? await services.content.getMedia(house.imageId).catch(() => null) : null;
+const image = house?.image ?? null;
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
 ---
 
-<BaseLayout title="The Founders House" description={intro.lead}>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
   <PageHero intro={intro}>
-    <Button href="#founder-interest" variant="gold">Sell with us</Button>
-    <Button href="#partner" variant="line">Partner with us</Button>
+    <Button href="#founder-interest" variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href="#partner" variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
   {
@@ -29,7 +29,7 @@ const image = house ? await services.content.getMedia(house.imageId).catch(() =>
       </Section>
     ) : (
       <>
-        <Section tone="sand" eyebrow="THE CONCEPT" title={house.summary} layout="split">
+        <Section tone="sand" eyebrow={c.conceptEyebrow} title={house.summary} layout="split">
           <div class="concept">
             {house.tagline && <p class="concept__tagline">{house.tagline}</p>}
             {house.description.map((p) => (
@@ -38,13 +38,13 @@ const image = house ? await services.content.getMedia(house.imageId).catch(() =>
             {image && (
               <figure class="concept__figure ph">
                 <img src={image.src} alt={house.imageAlt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-                <figcaption>Concept illustration. Final location and design to be confirmed.</figcaption>
+                <figcaption>{c.conceptCaption}</figcaption>
               </figure>
             )}
           </div>
         </Section>
 
-        <Section eyebrow="INSIDE THE HOUSE" title="A year-round" titleAccent="destination.">
+        <Section eyebrow={c.insideEyebrow} title={c.insideTitle} titleAccent={c.insideTitleAccent}>
           <FeatureList items={house.experience} minWidth={220} />
         </Section>
       </>
@@ -54,31 +54,31 @@ const image = house ? await services.content.getMedia(house.imageId).catch(() =>
   <FormSection
     id="founder-interest"
     form="contact"
-    eyebrow="SELL WITH US"
-    title="Sell at"
-    titleAccent="The Founders House."
-    lead="Tell us about your products. The team follows up as founder applications open."
-    submitText="Express founder interest"
+    eyebrow={c.sellEyebrow}
+    title={c.sellTitle}
+    titleAccent={c.sellTitleAccent}
+    lead={c.sellLead}
+    submitText={c.sellSubmit}
     tone="white"
   />
   <FormSection
     id="partner"
     form="organizationInquiry"
-    eyebrow="PARTNER WITH US"
-    title="Curate a month"
-    titleAccent="with us."
-    lead="Organizations can sponsor a month of the collection floor or a Drop Night. Start the conversation here."
-    submitText="Start a conversation"
+    eyebrow={c.partnerEyebrow}
+    title={c.partnerTitle}
+    titleAccent={c.partnerTitleAccent}
+    lead={c.partnerLead}
+    submitText={c.partnerSubmit}
     tone="cream"
   />
   <FormSection
     id="updates"
     form="updates"
-    eyebrow="DROP NIGHT & EVENTS"
-    title="Get Founders House"
-    titleAccent="updates."
-    lead="Opening news, Drop Night dates and founder calls, by email."
-    submitText="Get updates"
+    eyebrow={c.updatesEyebrow}
+    title={c.updatesTitle}
+    titleAccent={c.updatesTitleAccent}
+    lead={c.updatesLead}
+    submitText={c.updatesSubmit}
     tone="ink"
   />
 </BaseLayout>

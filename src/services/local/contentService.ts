@@ -1,15 +1,16 @@
 import type { ContentService } from '@app-types/services';
 import { media } from '@data/media';
-import { mosaicRowA, mosaicRowB, pillars } from '@data/pillars';
-import { programs } from '@data/programs';
-import { impactStories } from '@data/stories';
-import { founderSpotlights, foundersHouse } from '@data/founders';
-import { orgPaths, returnModel } from '@data/organizations';
-import { announcements, people } from '@data/announcements';
+import { people } from '@data/announcements';
+import { getActiveAnnouncements, getMosaicTiles, getPillars } from '../cms/home';
+import { getProgramBySlug, getPrograms } from '../cms/programs';
+import { getImpactStories, getImpactStoryBySlug } from '../cms/impact';
+import { getFounderSpotlights, getFoundersHouse } from '../cms/founders';
+import { getOrgPaths, getReturnModel } from '../cms/organizations';
 
 /**
- * Local reference provider. Returns copies so callers can't mutate the
- * shared reference data. For frontend development only.
+ * Editorial content provider. Copy, links and photos are read live from Wix CMS collections
+ * (src/content, src/services/cms); the bundled data in src/data is only the fallback when the CMS
+ * can't be reached. Returns copies so callers can't mutate shared reference data.
  */
 const clone = <T>(value: T): T => structuredClone(value);
 
@@ -20,41 +21,17 @@ export const localContentService: ContentService = {
   async getMediaLibrary() {
     return clone(media);
   },
-  async getPillars() {
-    return clone(pillars);
-  },
-  async getMosaicTiles() {
-    return { rowA: clone(mosaicRowA), rowB: clone(mosaicRowB) };
-  },
-  async getPrograms() {
-    return clone(programs);
-  },
-  async getProgramBySlug(slug) {
-    const program = programs.find((p) => p.slug === slug);
-    return program ? clone(program) : null;
-  },
-  async getImpactStories() {
-    return clone(impactStories);
-  },
-  async getImpactStoryBySlug(slug) {
-    const story = impactStories.find((s) => s.slug === slug);
-    return story ? clone(story) : null;
-  },
-  async getFounderSpotlights() {
-    return clone(founderSpotlights);
-  },
-  async getFoundersHouse() {
-    return clone(foundersHouse);
-  },
-  async getOrgPaths() {
-    return clone(orgPaths);
-  },
-  async getReturnModel() {
-    return clone(returnModel);
-  },
-  async getActiveAnnouncements(now = new Date()) {
-    return clone(announcements.filter((a) => !a.expiresAt || new Date(a.expiresAt) > now));
-  },
+  getPillars,
+  getMosaicTiles,
+  getPrograms,
+  getProgramBySlug,
+  getImpactStories,
+  getImpactStoryBySlug,
+  getFounderSpotlights,
+  getFoundersHouse,
+  getOrgPaths,
+  getReturnModel,
+  getActiveAnnouncements,
   async getPeople(group) {
     return clone(people.filter((p) => p.group === group));
   },

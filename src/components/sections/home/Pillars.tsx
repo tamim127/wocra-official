@@ -8,13 +8,14 @@ interface PillarsProps {
   id?: string;
   pillars: Pillar[];
   media: Record<string, MediaAsset>;
+  label?: string;
 }
 
 /**
  * Connect / Grow / Inspire — tabbed reveal. The whole band changes colour
  * with the active pillar; panels slide and the photo wipes in.
  */
-export function Pillars({ id, pillars, media }: PillarsProps) {
+export function Pillars({ id, pillars, media, label = 'Connect, Grow, Inspire' }: PillarsProps) {
   const [active, setActive] = useState(0);
   const uid = useId().replace(/:/g, '');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -42,10 +43,10 @@ export function Pillars({ id, pillars, media }: PillarsProps) {
       id={id}
       className={styles.section}
       style={{ background: current.theme.background, color: current.theme.foreground }}
-      aria-label="Connect, Grow, Inspire"
+      aria-label={label}
     >
       <div className={styles.inner}>
-        <div role="tablist" aria-label="Connect, Grow, Inspire" className={styles.tabs}>
+        <div role="tablist" aria-label={label} className={styles.tabs}>
           {pillars.map((p, i) => {
             const selected = i === active;
             return (
@@ -97,7 +98,7 @@ export function Pillars({ id, pillars, media }: PillarsProps) {
         <div className={styles.stage}>
           {pillars.map((p, i) => {
             const selected = i === active;
-            const asset = media[p.imageId];
+            const asset = p.image ?? media[p.imageId];
             return (
               <article
                 key={p.id}

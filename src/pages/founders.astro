@@ -9,36 +9,30 @@ import { ErrorState } from '@components/common/States';
 import { StoryDetail } from '@components/common/StoryDetail';
 import { FoundersFeature } from '@components/sections/home/FoundersFeature';
 import { services } from '@services/index';
-import { routes } from '@config/routes';
 import { site } from '@config/site';
-import { intros } from '@data/pages';
+import { asset, getList, getPage } from '@content/index';
 import { load } from '@utils/result';
 
-const intro = intros.founders;
-const [mediaR, spotlightsR, houseR, storiesR] = await Promise.all([
-  load(() => services.content.getMediaLibrary()),
+const [c, opportunities, spotlightsR, houseR, storiesR] = await Promise.all([
+  getPage('FoundersPage'),
+  getList('FoundersOpportunities'),
   load(() => services.content.getFounderSpotlights()),
   load(() => services.content.getFoundersHouse()),
   load(() => services.content.getImpactStories()),
 ]);
-const media = mediaR.ok ? mediaR.data : {};
 const spotlight = spotlightsR.ok ? spotlightsR.data[0] ?? null : null;
 const founderStory = storiesR.ok ? storiesR.data.find((s) => s.category === 'founder_business_growth') ?? null : null;
-
-const opportunities = [
-  { title: 'Founders Marketplace', body: 'A curated marketplace at the B.I.G. Summit where founders meet customers and buyers.', href: routes.summit },
-  { title: 'The Founders House', body: 'A planned curated storefront in Columbus, coming Summer ’27.', href: routes.foundersHouse },
-  { title: 'Community & programs', body: 'Networking, coaching, and mentoring alongside professionals and leaders.', href: routes.programs },
-];
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
+const heroImage = asset(c.heroImage, c.heroImageAlt, 'center 30%');
 ---
 
-<BaseLayout title="Founders" description={intro.lead}>
-  <PageHero intro={intro} image={media['summit-arch-group'] ?? null} imageAlt="Four women posing in front of the B.I.G. Summit WOCRA arch and balloon garland">
-    <Button href="#founder-interest" variant="gold">Express founder interest</Button>
-    <Button href={routes.foundersHouse} variant="line">The Founders House</Button>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
+  <PageHero intro={intro} image={heroImage} imageAlt={c.heroImageAlt}>
+    <Button href="#founder-interest" variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href={c.heroSecondaryHref} variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
-  <Section eyebrow="OPPORTUNITIES" title="Where founders" titleAccent="get seen.">
+  <Section eyebrow={c.opportunitiesEyebrow} title={c.opportunitiesTitle} titleAccent={c.opportunitiesTitleAccent}>
     <FeatureList items={opportunities} />
   </Section>
 
@@ -46,10 +40,11 @@ const opportunities = [
     houseR.ok ? (
       <FoundersFeature
         spotlight={spotlight}
-        spotlightImage={spotlight ? media[spotlight.imageId] ?? null : null}
+        spotlightImage={spotlight?.image ?? null}
         house={houseR.data}
-        houseImage={media[houseR.data.imageId] ?? null}
+        houseImage={houseR.data.image ?? null}
         logoSrc={site.logo.src}
+        kicker={c.spotlightKicker}
       />
     ) : (
       <Section>
@@ -60,7 +55,7 @@ const opportunities = [
 
   {
     founderStory && (
-      <Section tone="white" eyebrow="FOUNDER STORY" title="One introduction." titleAccent="What happened next.">
+      <Section tone="white" eyebrow={c.storyEyebrow} title={c.storyTitle} titleAccent={c.storyTitleAccent}>
         <StoryDetail story={founderStory} />
       </Section>
     )
@@ -69,11 +64,11 @@ const opportunities = [
   <FormSection
     id="founder-interest"
     form="contact"
-    eyebrow="FOR FOUNDERS"
-    title="Tell us about"
-    titleAccent="your business."
-    lead="Share what you make and where you sell. The WOCRA team follows up about the Founders Marketplace and The Founders House."
-    submitText="Express founder interest"
+    eyebrow={c.formEyebrow}
+    title={c.formTitle}
+    titleAccent={c.formTitleAccent}
+    lead={c.formLead}
+    submitText={c.formSubmit}
     tone="cream"
   />
 </BaseLayout>

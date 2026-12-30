@@ -6,11 +6,20 @@
 // (no order facts without the order; never "paid" unless the order says so).
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import DonationReceipt from "../../components/donations/DonationReceipt";
+import { getPage } from "@content/index";
+
+const c = await getPage("DonatePage");
 ---
 
-<SiteLayout title="Thank you" noindex>
+<SiteLayout title={c.thankYouSeoTitle} noindex>
   <section class="wrap">
-    <DonationReceipt client:only="react" />
+    <DonationReceipt
+      client:only="react"
+      noOrderTitle={c.thankYouNoOrderTitle}
+      noOrderBody={c.thankYouNoOrderBody}
+      noOrderLink={c.thankYouNoOrderLink}
+      backLabel={c.thankYouBackLabel}
+    />
   </section>
 </SiteLayout>
 

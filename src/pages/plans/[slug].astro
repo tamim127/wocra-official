@@ -6,12 +6,14 @@
 // no <SEO.Tags>. The island is client:load: the plan arrives as an SSR-fetched prop; only
 // the purchase action runs client-side.
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getPage } from "@content/index";
 import { WocraPlanPitch } from "../../components/pricing-plans/WocraPlans";
 import { fetchPlanBySlug } from "../../wix/pricing-plans/plans";
 import { PLAN_IMAGE_RATIO } from "../../wix/pricing-plans/plans-core";
 import { imgAttrs } from "../../wix/media";
 import type { PlanDetail } from "../../wix/pricing-plans/types";
 
+const c = await getPage("PlansPage");
 const slug = Astro.params.slug!;
 
 let plan: PlanDetail | null = null;
@@ -30,7 +32,7 @@ if (!plan) {
   <section class="plan">
     <div class="plan__inner">
       <div class="plan__copy">
-        <a class="plan__back" href="/plans">All memberships</a>
+        <a class="plan__back" href="/plans">{c.detailBackLabel}</a>
         <h1 class="plan__title">{plan.name}</h1>
         {plan.description && <p class="plan__lead">{plan.description}</p>}
       </div>

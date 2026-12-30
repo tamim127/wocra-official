@@ -7,6 +7,7 @@
 // component. The registration island is client:only — it runs visitor-session calls and
 // redirects. A recurring event lists its other dates (the same series, fetched here).
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getPage } from "@content/index";
 import EventRegistrationView from "../../components/events/EventRegistrationView";
 import { fetchEventBySlug, fetchOccurrences } from "../../wix/events/events";
 import type { EventSummary } from "../../wix/events/types";
@@ -24,6 +25,7 @@ export const wixMetadata = {
 };
 
 const slug = Astro.params.slug!;
+const c = await getPage("EventsPage");
 
 // Behind Wix's proxy the request URL is internal — the real public page URL arrives on
 // x-wix-forwarded-url; the SEO service needs the public one.
@@ -69,7 +71,7 @@ if (event.recurringCategoryId) {
   <section class="ev">
     <div class="ev__inner">
       <div class="ev__main">
-        <a class="ev__back" href="/events">All events</a>
+        <a class="ev__back" href="/events">{c.detailBackLabel}</a>
         {event.imageUrl && (
           <div class="ev__media ph">
             <img src={event.imageUrl} alt={event.title} />
@@ -78,20 +80,20 @@ if (event.recurringCategoryId) {
         {event.dateLabel && <p class="ev__date">{event.dateLabel}</p>}
         <h1 class="ev__title">{event.title}</h1>
         <p class="ev__place">
-          {event.locationType === "ONLINE" ? "Online event" : event.locationName}
+          {event.locationType === "ONLINE" ? c.detailOnlineLabel : event.locationName}
           {event.priceLabel && event.status !== "ENDED" ? ` · ${event.priceLabel}` : ""}
         </p>
         {event.address && <p class="ev__address">{event.address}</p>}
         {event.addToCalendar.google && event.status !== "ENDED" && (
-          <a class="tlink ev__cal" href={event.addToCalendar.google} target="_blank" rel="noopener">Add to Google Calendar</a>
+          <a class="tlink ev__cal" href={event.addToCalendar.google} target="_blank" rel="noopener">{c.detailCalendarLabel}</a>
         )}
       </div>
       <aside class="ev__reg">
         {event.status === "ENDED" ? (
           <div class="ev__ended">
-            <p class="ev__ended-title">This event has ended</p>
-            <p class="ev__ended-body">See what’s coming up next and register for the next gathering.</p>
-            <a class="btn btn--ink" href="/events">Upcoming events</a>
+            <p class="ev__ended-title">{c.detailEndedTitle}</p>
+            <p class="ev__ended-body">{c.detailEndedBody}</p>
+            <a class="btn btn--ink" href="/events">{c.detailEndedButton}</a>
           </div>
         ) : (
           <EventRegistrationView client:only="react" event={event} />
@@ -103,7 +105,7 @@ if (event.recurringCategoryId) {
   {(event.aboutHtml || event.aboutParagraphs.length > 0 || event.shortDescription) && (
     <section class="ev-about">
       <div class="ev-about__inner">
-        <p class="ev-about__eyebrow">About this event</p>
+        <p class="ev-about__eyebrow">{c.detailAboutEyebrow}</p>
         {event.aboutHtml ? (
           <div class="ev-about__body" set:html={event.aboutHtml} />
         ) : event.aboutParagraphs.length > 0 ? (
@@ -113,7 +115,7 @@ if (event.recurringCategoryId) {
         )}
         {occurrences.length > 0 && (
           <div class="ev-about__dates">
-            <p class="ev-about__eyebrow">Other dates</p>
+            <p class="ev-about__eyebrow">{c.detailDatesEyebrow}</p>
             <ul>
               {occurrences.map((o) => (
                 <li>

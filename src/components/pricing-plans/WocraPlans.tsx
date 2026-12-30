@@ -7,7 +7,7 @@ import { EmptyState } from '@components/common/States';
 import styles from './WocraPlans.module.css';
 
 /** Membership grid: every public Wix plan, prices and perks exactly as Wix returns them. */
-export default function WocraPlansGrid(props: { initialPlans?: PlanSummary[] }) {
+export default function WocraPlansGrid({ emptyTitle, emptyBody, ...props }: { initialPlans?: PlanSummary[]; emptyTitle?: string; emptyBody?: string }) {
   const { plans, error } = usePlans(props);
 
   if (error && (!plans || plans.length === 0)) {
@@ -27,7 +27,11 @@ export default function WocraPlansGrid(props: { initialPlans?: PlanSummary[] }) 
     );
   }
   if (plans.length === 0) {
-    return <EmptyState title="Membership options are being updated">Check back soon, or join the community list to hear when they open.</EmptyState>;
+    return (
+      <EmptyState title={emptyTitle ?? 'Membership options are being updated'}>
+        {emptyBody ?? 'Check back soon, or join the community list to hear when they open.'}
+      </EmptyState>
+    );
   }
   return (
     <ul className={styles.grid}>

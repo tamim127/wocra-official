@@ -40,6 +40,9 @@
       ],
       "@wix-layer/*": [
         "./src/wix/*"
+      ],
+      "@content/*": [
+        "./src/content/*"
       ]
     }
   }

@@ -1,8 +1,9 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { fetchGroups } from "../wix/groups/groups";
-import { routes } from "@config/routes";
+import { getPage } from "@content/index";
 
+const c = await getPage("GroupsPage");
 let groups: Awaited<ReturnType<typeof fetchGroups>> | null = null;
 let failed = false;
 try {
@@ -19,19 +20,19 @@ const privacyLabel: Record<string, string> = {
 };
 ---
 
-<SiteLayout title="Community groups" description="WOCRA community groups: join the conversation with professionals, founders and leaders.">
+<SiteLayout title={c.seoTitle} description={c.seoDescription}>
   <section class="grp">
     <div class="grp__inner">
-      <p class="grp__eyebrow">COMMUNITY GROUPS</p>
-      <h1 class="grp__title">Join the <em>conversation.</em></h1>
-      <p class="grp__lead">Groups bring WOCRA members together around shared work and interests. <a href={routes.join}>Join the community</a> to take part.</p>
+      <p class="grp__eyebrow">{c.heroEyebrow}</p>
+      <h1 class="grp__title">{c.heroTitle} <em>{c.heroAccent}</em></h1>
+      <p class="grp__lead">{c.leadBefore} <a href={c.leadLinkUrl}>{c.leadLinkLabel}</a> {c.leadAfter}</p>
 
       {failed && (
         <p class="grp__notice" role="alert">Groups couldn’t load right now. Please try again in a moment.</p>
       )}
 
       {!failed && groups && groups.length === 0 && (
-        <p class="grp__notice">No groups are published yet. Check back soon.</p>
+        <p class="grp__notice">{c.emptyNotice}</p>
       )}
 
       {!failed && groups && groups.length > 0 && (
@@ -42,7 +43,7 @@ const privacyLabel: Record<string, string> = {
               <h2 class="grp__name">{g.name}</h2>
               {g.description && <p class="grp__desc">{g.description}</p>}
               <p class="grp__count">{g.membersCount} {g.membersCount === 1 ? "member" : "members"}</p>
-              <a class="grp__cta" href={routes.join}>Join the community</a>
+              <a class="grp__cta" href={c.cardJoinUrl}>{c.cardJoinLabel}</a>
             </li>
           ))}
         </ul>

@@ -11,19 +11,23 @@ import { SignupSection } from '@components/sections/home/SignupSection';
 import { services } from '@services/index';
 import { routes } from '@config/routes';
 import { site, social } from '@config/site';
-import { audiences, intros } from '@data/pages';
+import { getList, getPage, asset } from '@content/index';
 import { load } from '@utils/result';
 import { wixForms } from '@config/wixForms';
 import { getForm } from '../wix/forms/forms';
 import type { FormDto } from '../wix/forms/types';
 
-const intro = intros.community;
-const [mediaR, mosaicR, pillarsR] = await Promise.all([
+const [c, audienceRows, mediaR, mosaicR, pillarsR] = await Promise.all([
+  getPage('CommunityPage'),
+  getList('CommunityAudiences'),
   load(() => services.content.getMediaLibrary()),
   load(() => services.content.getMosaicTiles()),
   load(() => services.content.getPillars()),
 ]);
 const media = mediaR.ok ? mediaR.data : {};
+const heroImg = asset(c.heroImage, c.heroImageAlt, 'center 45%');
+const intro = { eyebrow: c.heroEyebrow, title: c.heroTitle, titleAccent: c.heroTitleAccent, lead: c.heroLead };
+const audiences = audienceRows.map((r) => ({ title: String(r.title ?? ''), body: String(r.body ?? '') }));
 // The join band renders the live "Get on the List" form; a failed schema read lets the island load it.
 let signupForm: FormDto | undefined;
 try {
@@ -33,13 +37,13 @@ try {
 }
 ---
 
-<BaseLayout title="Community" description={intro.lead}>
-  <PageHero intro={intro} image={media['dinner-gathering'] ?? null} imageAlt="A table of women sharing dinner at a WOCRA gathering">
-    <Button href="#join" variant="gold">Join Our Community</Button>
-    <Button href={social.instagram} variant="line">Follow on Instagram</Button>
+<BaseLayout title={c.seoTitle} description={c.seoDescription}>
+  <PageHero intro={intro} image={heroImg} imageAlt={c.heroImageAlt}>
+    <Button href={c.heroPrimaryHref} variant="gold">{c.heroPrimaryLabel}</Button>
+    <Button href={social.instagram} variant="line">{c.heroSecondaryLabel}</Button>
   </PageHero>
 
-  <Section eyebrow="WHO BELONGS" title="There is a place" titleAccent="for you here.">
+  <Section eyebrow={c.belongEyebrow} title={c.belongTitle} titleAccent={c.belongTitleAccent}>
     <FeatureList items={audiences} />
   </Section>
 
@@ -56,12 +60,12 @@ try {
   {
     mosaicR.ok && (
       <CommunityMosaic
-        heading="Professionals, founders, and the leaders who"
-        headingAccent="open doors."
+        heading={c.mosaicHeading}
+        headingAccent={c.mosaicHeadingAccent}
         instagramUrl={social.instagram}
         instagramHandle={social.instagramHandle}
-        whoBelongsHref={routes.programs}
-        whoBelongsLabel="Explore programs"
+        whoBelongsHref={c.mosaicLinkHref}
+        whoBelongsLabel={c.mosaicLinkLabel}
         rowA={mosaicR.data.rowA}
         rowB={mosaicR.data.rowB}
         media={media}
@@ -74,9 +78,9 @@ try {
     formId={wixForms.communitySignup}
     initialForm={signupForm}
     id="join"
-    heading="You are"
-    headingAccent="not alone."
-    lead="Join the WOCRA community for program dates, founder opportunities, and ways to connect."
+    heading={c.signupHeading}
+    headingAccent={c.signupHeadingAccent}
+    lead={c.signupLead}
     logoSrc={site.logo.src}
     privacyHref={routes.privacy}
   />

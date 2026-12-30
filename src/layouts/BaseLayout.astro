@@ -5,9 +5,8 @@ import { PromoBar } from '@components/layout/PromoBar';
 import { Header } from '@components/layout/Header';
 import { Footer } from '@components/layout/Footer';
 import { MotionToggle } from '@components/layout/MotionToggle';
-import { footerNav, menuSecondary, primaryActions, primaryNav, site, social, transitionNotice } from '@config/site';
-import { routes } from '@config/routes';
-import { services } from '@services/index';
+import { site } from '@config/site';
+import { getChrome } from '@content/chrome';
 
 interface Props {
   /** Omit on a Wix item page whose <SEO.Tags> resolved: those tags are the head. */
@@ -21,7 +20,8 @@ interface Props {
 }
 
 const props = Astro.props;
-const menuPhoto = await services.content.getMedia('connect-trio').catch(() => null);
+const chrome = await getChrome();
+const { s: cs, menuPhoto } = chrome;
 const year = new Date().getFullYear();
 ---
 
@@ -41,18 +41,21 @@ const year = new Date().getFullYear();
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <PromoBar message={transitionNotice.message} linkLabel={transitionNotice.linkLabel} href={transitionNotice.href} />
+    <PromoBar message={cs.promoMessage} linkLabel={cs.promoLinkLabel} href={cs.promoLinkHref} />
 
     <Header
       client:load
-      nav={primaryNav}
-      secondary={menuSecondary}
+      nav={chrome.primaryNav}
+      secondary={chrome.menuSecondary}
       currentPath={Astro.url.pathname}
       logoSrc={site.logo.src}
       menuImage={menuPhoto ? { src: menuPhoto.src, width: menuPhoto.width, height: menuPhoto.height } : null}
-      linkedinUrl={social.linkedin}
-      joinHref={primaryActions.join.href}
-      donateHref={primaryActions.donate.href}
+      linkedinUrl={cs.linkedinUrl}
+      joinHref={cs.headerJoinHref}
+      donateHref={cs.footerDonateHref}
+      joinLabel={cs.headerJoinLabel}
+      linkedinLabel={cs.headerLinkedinLabel}
+      donateLabel={cs.footerDonateLabel}
     />
 
     <main id="main" tabindex="-1">
@@ -60,14 +63,19 @@ const year = new Date().getFullYear();
     </main>
 
     <Footer
-      columns={footerNav}
+      columns={chrome.footerColumns}
       logoSrc={site.logo.src}
-      donateHref={routes.donate}
-      privacyHref={routes.privacy}
-      fullName={site.fullName}
-      formerName={site.formerName}
-      tagline={site.tagline}
-      domainLabel={site.domainLabel}
+      donateHref={cs.footerDonateHref}
+      privacyHref={cs.footerPrivacyHref}
+      fullName={cs.fullName}
+      formerName={cs.formerName}
+      tagline={cs.tagline}
+      domainLabel={cs.domainLabel}
+      supportHeading={cs.footerSupportHeading}
+      supportText={cs.footerSupportText}
+      donateLabel={cs.footerDonateLabel}
+      privacyLabel={cs.footerPrivacyLabel}
+      wordmark={cs.siteName}
       year={year}
     />
 
