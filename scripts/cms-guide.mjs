@@ -51,7 +51,7 @@ for (const [title, ids] of GROUPS) {
 md += `## If something looks wrong
 - A field left empty falls back to the original text built into the site.
 - Do not rename collections or field keys; a developer must change those.
-- To restore the original text of a field, a developer can copy it from the defaults in `src/content/defs/`.
+- To restore the original text of a field, a developer can copy it from the defaults in src/content/defs/.
 `;
 writeFileSync('docs/CMS-EDITING-GUIDE.md', md);
 console.log('written', md.length);

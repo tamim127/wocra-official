@@ -122,4 +122,4 @@ save. The website shows the change on the next page load (within about 15 second
 ## If something looks wrong
 - A field left empty falls back to the original text built into the site.
 - Do not rename collections or field keys; a developer must change those.
-- To restore the original content of a collection, a developer can re-run `node scripts/cms-seed.mjs --allow-parent` on a new empty collection.
+- To restore the original text of a field, a developer can copy it from the defaults in src/content/defs/.
