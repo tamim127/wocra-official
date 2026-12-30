@@ -21,7 +21,7 @@ interface Props {
 }
 
 const props = Astro.props;
-const menuPhoto = await services.content.getMedia('community-leaders').catch(() => null);
+const menuPhoto = await services.content.getMedia('connect-trio').catch(() => null);
 const year = new Date().getFullYear();
 ---
 

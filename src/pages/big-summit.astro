@@ -15,7 +15,7 @@ import { eventsByTitle, SUMMIT_TITLE } from '@utils/wixEvents';
 const intro = intros.summit;
 const [summitR, boothImg, upcoming, past] = await Promise.all([
   load(() => services.events.getSummit()),
-  services.content.getMedia('founder-marketplace-booth').catch(() => null),
+  services.content.getMedia('summit-session').catch(() => null),
   eventsByTitle(SUMMIT_TITLE, 'upcoming'),
   eventsByTitle(SUMMIT_TITLE, 'past'),
 ]);

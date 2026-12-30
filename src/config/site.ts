@@ -16,7 +16,7 @@ export const site = {
     width: 720,
     height: 408,
   },
-  defaultOgImage: '/assets/images/founder-marketplace-booth.jpg',
+  defaultOgImage: '/assets/images/og-default.jpg',
 } as const;
 
 export const social = {

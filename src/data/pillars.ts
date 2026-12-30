@@ -14,8 +14,8 @@ export const pillars: Pillar[] = [
       'Industry introductions across consumer-facing industries',
     ],
     cta: { label: 'Find your people', href: routes.join },
-    imageId: 'community-leaders',
-    imageAlt: 'Two WOCRA community leaders smiling together at an event',
+    imageId: 'dinner-gathering',
+    imageAlt: 'A table of women sharing dinner while one leans in for a group selfie',
     theme: {
       background: '#F6F1EA',
       foreground: '#1C1726',
@@ -35,8 +35,8 @@ export const pillars: Pillar[] = [
       'Founder preparation, support, and well-being',
     ],
     cta: { label: 'Explore programs', href: routes.programs },
-    imageId: 'founder-portrait',
-    imageAlt: 'A founder smiling at a WOCRA event',
+    imageId: 'grow-leader',
+    imageAlt: 'A woman in a navy coat seated against an exposed brick wall',
     theme: {
       background: '#2F5E6A',
       foreground: '#F6F1EA',
@@ -56,8 +56,8 @@ export const pillars: Pillar[] = [
       'Celebration — at the B.I.G. Summit and beyond',
     ],
     cta: { label: 'Read the stories', href: routes.impact },
-    imageId: 'founder-marketplace-booth',
-    imageAlt: 'A founder at her booth surrounded by her products',
+    imageId: 'inspire-stage',
+    imageAlt: 'Two women laughing in conversation on stage at the B.I.G. Summit in New York',
     theme: {
       background: '#4A2418',
       foreground: '#F6F1EA',
@@ -70,17 +70,17 @@ export const pillars: Pillar[] = [
 
 /** Community mosaic rows (mockup "Photo mosaic"). Tiles link to Instagram. */
 export const mosaicRowA: MosaicTile[] = [
-  { id: 'a1', kind: 'photo', imageId: 'founder-marketplace-booth', label: 'A founder at her Marketplace booth', width: 440, focalPoint: 'center' },
-  { id: 'a2', kind: 'photo', imageId: 'founder-portrait', label: 'A founder holding a B.ENCORE shopping bag', width: 240, focalPoint: 'top' },
-  { id: 'a3', kind: 'photo', imageId: 'community-leaders', label: 'Two community leaders at an event', width: 300, focalPoint: 'top' },
-  { id: 'a4', kind: 'photo', imageId: 'shop-your-shape', label: 'Founder Amy Wister at her Shop Your Shape space', width: 230, focalPoint: 'center' },
+  { id: 'a1', kind: 'photo', imageId: 'speakers-atlanta', label: 'Speakers at the B.I.G. Summit in Atlanta', width: 440, focalPoint: 'center 30%' },
+  { id: 'a2', kind: 'photo', imageId: 'audience-session', label: 'Attendees listening to a session', width: 240, focalPoint: 'center 40%' },
+  { id: 'a3', kind: 'photo', imageId: 'nrf-leaders', label: 'Women leaders at a retail industry conference', width: 300, focalPoint: 'center 35%' },
+  { id: 'a4', kind: 'photo', imageId: 'community-evening', label: 'Three women at a WOCRA event', width: 230, focalPoint: 'center 35%' },
 ];
 
 export const mosaicRowB: MosaicTile[] = [
   { id: 'b1', kind: 'word', word: 'Connect.', label: 'Connect.', width: 300, background: '#2F5E6A', foreground: '#F6F1EA' },
-  { id: 'b2', kind: 'photo', imageId: 'community-leaders', label: 'Community leaders at a WOCRA event', width: 380, focalPoint: 'center 20%' },
+  { id: 'b2', kind: 'photo', imageId: 'waving-trio', label: 'Three women waving at the Summit photo backdrop', width: 380, focalPoint: 'center 30%' },
   { id: 'b3', kind: 'word', word: 'Grow.', label: 'Grow.', width: 260, background: '#C8A865', foreground: '#1C1726' },
-  { id: 'b4', kind: 'photo', imageId: 'founder-marketplace-booth', label: 'A founder at the Marketplace', width: 320, focalPoint: 'center' },
+  { id: 'b4', kind: 'photo', imageId: 'summit-arch-group', label: 'Four women at the B.I.G. Summit arch', width: 320, focalPoint: 'center 30%' },
   { id: 'b5', kind: 'word', word: 'Inspire.', label: 'Inspire.', width: 300, background: '#6E3420', foreground: '#F6F1EA' },
-  { id: 'b6', kind: 'photo', imageId: 'founder-portrait', label: 'B.ENCORE at the Summit', width: 260, focalPoint: 'center 25%' },
+  { id: 'b6', kind: 'photo', imageId: 'community-red', label: 'Two women in red at a WOCRA event', width: 260, focalPoint: 'center 25%' },
 ];

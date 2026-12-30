@@ -21,7 +21,7 @@ export function OrganizationsFeature({ id, eyebrow, heading, paths, image, image
       <div className={styles.inner}>
         <div className={`ph ${styles.photo}`}>
           {image && (
-            <img src={image.src} alt={imageAlt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+            <img src={image.src} alt={imageAlt} width={image.width} height={image.height} loading="lazy" decoding="async" style={{ objectPosition: image.focalPoint }} />
           )}
         </div>
         <div className={styles.copy} data-reveal>

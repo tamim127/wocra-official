@@ -42,7 +42,7 @@ const media: Record<string, MediaAsset> = mediaR.ok ? mediaR.data : {};
 const img = (id: string): MediaAsset | null => media[id] ?? null;
 
 // Hero W facets cross-fade between these pairs (same pairing as the mockup).
-const [leftA, leftB, midA, midB] = ['founder-portrait', 'community-leaders', 'founder-marketplace-booth', 'shop-your-shape'].map(img);
+const [leftA, leftB, midA, midB] = ['hero-left-a', 'hero-left-b', 'hero-mid-a', 'hero-mid-b'].map(img);
 const heroFacets =
   leftA && leftB && midA && midB
     ? { left: [leftA, leftB] as [MediaAsset, MediaAsset], middle: [midA, midB] as [MediaAsset, MediaAsset] }
@@ -149,7 +149,7 @@ try {
     summitR.ok && (
       <SummitFeature
         summit={summitR.data}
-        background={img('founder-marketplace-booth')}
+        background={img('summit-session')}
         notifyCta={{ label: 'Get Notified', href: `${routes.summit}#updates` }}
         recapCta={{ label: '2026 Recap', href: `${routes.summit}#recap` }}
         updatesCta={{ label: 'Sign up for updates', href: `${routes.summit}#updates` }}
@@ -176,8 +176,8 @@ try {
         eyebrow="FOR ORGANIZATIONS"
         heading="Access to talent, founder networks, and workforce-development collaboration."
         paths={orgR.data}
-        image={img('community-leaders')}
-        imageAlt="WOCRA leaders in conversation at an event"
+        image={img('summit-atlanta-group')}
+        imageAlt="Four women smiling together at the B.I.G. Summit in Atlanta"
         primaryCta={{ label: 'Calculate Your Return', href: '#return-on-connection' }}
         secondaryCta={{ label: 'Start a Conversation', href: routes.partner }}
       />

@@ -24,7 +24,7 @@ export function SummitFeature({ summit, background, notifyCta, recapCta, updates
     <section className={styles.section}>
       {background && (
         <div className={`ph ${styles.bg}`} aria-hidden="true">
-          <img src={background.src} alt="" width={background.width} height={background.height} loading="lazy" decoding="async" />
+          <img src={background.src} alt="" width={background.width} height={background.height} loading="lazy" decoding="async" style={{ objectPosition: background.focalPoint }} />
         </div>
       )}
       <div className={styles.inner}>

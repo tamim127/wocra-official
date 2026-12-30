@@ -10,8 +10,8 @@ export const founderSpotlights: FounderSpotlight[] = [
     quote:
       'We brought our Shop Your Shape experience to the marketplace, and watching women’s minds get BLOWN when they discovered how to shop for their unique body shape was SO much fun!',
     context: 'Featured at the B.I.G. Summit Founders Marketplace.',
-    imageId: 'shop-your-shape',
-    imageAlt: 'Founder Amy Wister of Shop Your Shape at the B.I.G. Summit Founders Marketplace',
+    imageId: 'founders-marketplace',
+    imageAlt: 'Two women smiling together at a Founders Marketplace table at the B.I.G. Summit',
     permission: 'pending',
   },
 ];

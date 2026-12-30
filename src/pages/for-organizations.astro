@@ -14,12 +14,12 @@ const intro = intros.organizations;
 const [pathsR, returnR, image] = await Promise.all([
   load(() => services.content.getOrgPaths()),
   load(() => services.content.getReturnModel()),
-  services.content.getMedia('community-leaders').catch(() => null),
+  services.content.getMedia('summit-atlanta-group').catch(() => null),
 ]);
 ---
 
 <BaseLayout title="For Organizations" description={intro.lead}>
-  <PageHero intro={intro} image={image} imageAlt="WOCRA leaders in conversation at an event">
+  <PageHero intro={intro} image={image} imageAlt="Four women smiling together at the B.I.G. Summit in Atlanta">
     <Button href="#contact" variant="gold">Start a Conversation</Button>
     <Button href="#return" variant="line">Calculate Your Return</Button>
   </PageHero>

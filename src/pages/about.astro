@@ -13,7 +13,7 @@ import { load } from '@utils/result';
 
 const intro = intros.about;
 const [heroImg, leadershipR] = await Promise.all([
-  services.content.getMedia('community-leaders').catch(() => null),
+  services.content.getMedia('speakers-atlanta').catch(() => null),
   load(() => services.content.getPeople('leadership')),
 ]);
 
@@ -29,7 +29,7 @@ const faqJsonLd = {
 ---
 
 <BaseLayout title="About" description={intro.lead} jsonLd={[faqJsonLd]}>
-  <PageHero intro={intro} image={heroImg} imageAlt="WOCRA leaders together at a community event">
+  <PageHero intro={intro} image={heroImg} imageAlt="Four women, including speakers, at the B.I.G. Summit in Atlanta">
     <Button href={routes.join} variant="gold">Join Our Community</Button>
     <Button href="#our-evolution" variant="line">Why we changed our name</Button>
   </PageHero>

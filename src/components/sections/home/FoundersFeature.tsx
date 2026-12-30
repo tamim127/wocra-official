@@ -31,6 +31,7 @@ export function FoundersFeature({ spotlight, spotlightImage, house, houseImage, 
                   alt={spotlight.imageAlt}
                   width={spotlightImage.width}
                   height={spotlightImage.height}
+                  style={{ objectPosition: spotlightImage.focalPoint }}
                   loading="lazy"
                   decoding="async"
                 />
