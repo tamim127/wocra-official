@@ -136,6 +136,15 @@ export function WixForm({ formId, initialForm, tone = 'light', fallbackSubmitTex
   );
 }
 
+/**
+ * Wix names a field it auto-created "form_field" when the owner never labeled it. That is the owner's
+ * form, so the real fix is renaming it in the dashboard; until then visitors see a readable label.
+ */
+function readableLabel(field: FormFieldDto): string {
+  if (!/^form_field(_\w+)?$/i.test(field.label.trim())) return field.label;
+  return field.control === 'textarea' ? 'Your message' : 'Additional details';
+}
+
 function requiredMark(form: FormDto, isRequired: boolean): { before: ReactNode; after: ReactNode } {
   if (!isRequired || form.requiredIndicator === 'NONE') return { before: null, after: null };
   const mark = form.requiredIndicator === 'TEXT' ? ' (required)' : ' *';
@@ -151,7 +160,7 @@ function Field({ field, f, requiredMark: mark }: { field: FormFieldDto; f: Form;
   const label = (
     <>
       {mark.before}
-      {field.label}
+      {readableLabel(field)}
       {mark.after}
     </>
   );

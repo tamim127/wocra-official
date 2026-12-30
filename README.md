@@ -89,11 +89,16 @@ src/
 .agents/skills/   Wix's headless kit, templates and docs used to build this (kept with the project)
 ```
 
+## Handover and production checklist
+
+- `docs/HANDOVER.md`: what the client edits in the Wix dashboard, what needs a developer, how to publish, payments, rollback.
+- Primary domain will be `wocra.org` (the previous domain becomes secondary). Update `PUBLIC_SITE_URL` when it is live.
+- Local git repository with a backup commit; no remote is configured.
+
 ## Redirects
 
 `src/config/redirects.mjs` maps the current site's pages (from its sitemap) to the new routes,
-including `/event-details/<slug>` → `/events/<slug>` and `/post/<slug>` → `/blog/<slug>`. Each is
-`verified: false` until clicked through on the preview.
+including `/event-details/<slug>` → `/events/<slug>` and `/post/<slug>` → `/blog/<slug>` (a rest param, like the blog route). All were clicked through on the preview on 2026-12-30.
 
 ## Open items (need WOCRA)
 
