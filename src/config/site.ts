@@ -6,7 +6,7 @@ export const site = {
   fullName: 'WOC Rise & Advance',
   formerName: 'WOC Retail Alliance',
   tagline: 'Connect. Grow. Inspire.',
-  url: import.meta.env.PUBLIC_SITE_URL ?? 'https://www.wocretailalliance.org',
+  url: import.meta.env.PUBLIC_SITE_URL ?? 'https://www.wocra.org',
   domainLabel: 'wocra.org',
   description:
     'WOCRA (WOC Rise & Advance) advances economic opportunity for women of color through career and leadership development, entrepreneurship, and well-being across consumer-facing industries. Programs are open to all.',

@@ -2,7 +2,7 @@
 
 The WOCRA website as a **Wix-managed Headless** project (Astro 7, React 18, TypeScript, Wix SDK).
 It is the frontend of the Wix **Headless migration** of the existing WOCRA site
-(`www.wocretailalliance.org`, site id `f9b934c3-3cc2-4510-9106-bb4001fdf568`).
+(`www.wocra.org`; the old `www.wocretailalliance.org` redirects to it; site id `f9b934c3-3cc2-4510-9106-bb4001fdf568`).
 
 - **Design:** the "Direction 2 — Elevated Future" mockup and the WOCRA'27 brief, built earlier as a
   standalone frontend (`C:\Project\Wix\Wocra Frontend`) and merged into this Wix project.
