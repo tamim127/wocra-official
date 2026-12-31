@@ -22,7 +22,10 @@ const {
   jsonLd = [],
 } = Astro.props;
 
-const siteUrl = Astro.site ?? new URL(site.url);
+// Follows whichever domain is primary in the Wix dashboard: visitors only reach this code on the primary
+// domain (the others redirect at the edge), so the request origin is the right canonical address.
+const isLocal = /^(localhost|127\.0\.0\.1)$/.test(Astro.url.hostname);
+const siteUrl = Astro.site ?? (isLocal ? new URL(site.url) : new URL(`https://${Astro.url.host}`));
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
 const fullTitle = !title ? '' : title === site.name ? `${site.name} — ${site.fullName}` : `${title} · ${site.name} — ${site.fullName}`;

@@ -69,11 +69,10 @@ completed (section 5).
 
 ## 5b. Domain
 
-- **Primary domain: `wocra.org`.** The previous domain becomes the secondary one. Domain settings are
-  managed in the Wix dashboard and are not changed by this project.
-- One code setting follows the primary domain: the address used in the page's canonical and social tags
-  (`PUBLIC_SITE_URL` in `.env.local`, default in `src/config/site.ts`). When `wocra.org` is connected
-  and live, set it to `https://www.wocra.org` and release again.
+- **Primary domain: `wocra.org`**; the previous domain (`wocretailalliance.org`) redirects to it. Domains are managed in the Wix dashboard (Domains).
+- Canonical and social-share addresses follow the primary domain automatically (taken from the address the visitor used), so no code change is needed when the primary domain changes.
+- **After changing the primary domain in the dashboard, republish the site once** (`npm run republish` in the project folder). Wix serves the site on the domain it was last published to; until it is republished the new primary domain can show "Page wasn't found".
+- The nameservers of `wocra.org` are at Wix (`ns4.wixdns.net`, `ns5.wixdns.net`); DNS records are managed in the Wix dashboard.
 - Events, blog posts and other Wix item pages already use the primary domain from Wix's own settings.
 
 ## 6. Known limits right now

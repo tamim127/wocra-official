@@ -9,6 +9,7 @@
     "wix": "wix",
     "preview": "wix preview",
     "release": "wix release",
+    "republish": "wix build && wix release -c \"Republish\" -t minor",
     "generate": "wix generate",
     "env": "wix env",
     "skills": "wix skills"
