@@ -53,6 +53,9 @@ export const redirects = [
   { from: '/blank-5', to: '/', verified: true },
   { from: '/blank-6', to: '/', verified: true },
   { from: '/blank-7', to: '/', verified: true },
+  { from: '/events/[slug]/form', to: '/events/[slug]', verified: true, note: 'Old registration form URL of an event (listed in the old sitemap)' },
+  { from: '/big-summit-speakers/[...slug]', to: '/big-summit', verified: true, note: 'Old speaker profile pages' },
+  { from: '/members-area/[...path]', to: '/community', verified: true, note: 'Old public member profile pages' },
 ];
 
 /** The `redirects` object Astro's config takes (301 each). */

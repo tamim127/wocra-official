@@ -546,6 +546,11 @@ export function toForm(raw: Raw, imgSrc: ImgSrc): FormDto {
   const nav: Raw = submit?.displayOptions?.pageNavigationOptions ?? {};
   const ordered = orderedInputs(raw);
   const fields = ordered.map(({ field, stepId }) => toField(field, imgSrc, stepId));
+  // WOCRA guard: a form whose owner left every field optional would accept a completely empty
+  // submission (an empty contact + a notification). When nothing is required, an email field is.
+  if (!fields.some((f) => f.required && !f.readOnly)) {
+    for (const f of fields) if (f.control === "email" && !f.readOnly) f.required = true;
+  }
   const steps: FormStep[] = ((raw.steps ?? []) as Raw[])
     .filter((s) => !s.hidden)
     .map((s) => ({ id: id(s), name: s.name ?? "", targets: fields.filter((f) => f.stepId === id(s)).map((f) => f.target) }));
