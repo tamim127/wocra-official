@@ -1,0 +1,64 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { InsightArticle } from '@app-types/content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Section from '@components/common/Section.astro';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { formatDate } from '@utils/dates';
+
+// No articles exist yet, so this generates no pages until content is added.
+export const getStaticPaths = (async () => {
+  const articles = await services.content.getInsights();
+  return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  article: InsightArticle;
+}
+
+const { article } = Astro.props;
+---
+
+<BaseLayout title={article.title} description={article.excerpt} type="article">
+  <Section tone="cream">
+    <article class="post">
+      <a class="back" href={routes.insights}>← All insights</a>
+      <p class="meta">
+        <time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+        {article.author && <> · {article.author}</>}
+      </p>
+      <h1 class="title">{article.title}</h1>
+      {article.body.map((p) => <p class="body">{p}</p>)}
+    </article>
+  </Section>
+</BaseLayout>
+
+<style>
+  .post {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .back {
+    font: 500 11px/1 var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--c-copper);
+  }
+  .meta {
+    margin-top: 32px;
+    font: 500 12px/1.4 var(--font-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-text-subtle);
+  }
+  .title {
+    margin-top: 16px;
+    font: 500 var(--fs-h2) / 1.05 var(--font-serif);
+  }
+  .body {
+    margin-top: 22px;
+    font: 300 18px/1.8 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+</style>

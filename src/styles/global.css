@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The archived standalone frontend is not part of the site: keep its files out of the generated CSS. */
+@source not "../../archive";
 /* WOCRA design system (fonts, tokens, base, mockup classes), in the base layer: it overrides
    Tailwind preflight, while Tailwind utilities on the shipped Wix components still win. WOCRA's
    own component styles (CSS modules, Astro <style>) are unlayered and win over both. The @theme

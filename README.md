@@ -1,119 +1,127 @@
-# WOCRA — WOC Rise & Advance · Wix Headless frontend
+<div align="center">
 
-The WOCRA website as a **Wix-managed Headless** project (Astro 7, React 18, TypeScript, Wix SDK).
-It is the frontend of the Wix **Headless migration** of the existing WOCRA site
-(`www.wocra.org`; the old `www.wocretailalliance.org` redirects to it; site id `f9b934c3-3cc2-4510-9106-bb4001fdf568`).
+# WOCRA · WOC Rise & Advance
 
-- **Design:** the "Direction 2 — Elevated Future" mockup and the WOCRA'27 brief, built earlier as a
-  standalone frontend (`C:\Project\Wix\Wocra Frontend`) and merged into this Wix project.
-- **Live data:** read from the WOCRA site through Wix's shipped data layer (`src/wix/`). Nothing was
-  seeded and no app was installed for this frontend.
-- **Status:** builds and runs locally against the live site. A preview release goes to the
-  migration's deploy site; the live site changes only when the migration is completed.
+**The official website of the WOC Rise & Advance community, formerly WOC Retail Alliance.**
+Built on Wix Headless with Astro, React and TypeScript.
 
-## Run it
+[wocra.org](https://www.wocra.org) · [Editing guide](docs/CMS-EDITING-GUIDE.md) · [Handover](docs/HANDOVER.md) · [QA report](docs/QA-REPORT.md)
 
-Requires Node ≥ 24.18 and a Wix CLI login on this machine (`npx wix login`).
+</div>
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Live site** | https://www.wocra.org (primary). `wocretailalliance.org` and `www.wocretailalliance.org` redirect to it (301, path kept). |
+| **Hosting** | Wix-managed Headless: Wix builds, hosts and serves this project on the WOCRA Wix site (`f9b934c3-3cc2-4510-9106-bb4001fdf568`). |
+| **Stack** | Astro 7 (server-rendered), React 18, TypeScript, Tailwind CSS 4 plus CSS Modules, GSAP, Wix SDK. Node 24.18 or newer. |
+| **Content** | Every page's text, links and photos live in **Wix CMS** collections the client edits in the Wix dashboard. Changes appear on the site in about 15 seconds, with no release. |
+| **Business data** | Events, blog, membership plans, forms, donations, groups and member accounts come live from the Wix apps on the same site. |
+
+## What the site does
+
+- **Pages:** Home, About, Community, Programs and Events, Impact and Stories, B.I.G. Summit, Founders, The Founders House, Associate Board, For Organizations (with the Return on Connection planner), Insights (blog), Membership, Donate, Groups, Privacy.
+- **Events:** listings and event pages with registration and tickets (Wix Events).
+- **Membership:** eight plans with secure Wix checkout (Wix Pricing Plans).
+- **Donations:** one-time and monthly giving through Wix hosted checkout.
+- **Members:** sign up (with CAPTCHA and email verification), sign in, account page, log out.
+- **Forms:** four Wix forms (join the list, subscribe, get in touch, contact) rendered in the WOCRA design from the form's own schema, so owners change fields in the dashboard.
+- **Quality:** accessible markup (one `h1`, alt text, keyboard and screen-reader friendly), responsive down to 375 px, SEO titles, descriptions and canonical links that follow the primary domain, a `sitemap.xml` and legacy-URL redirects.
+
+## Editing content (for the owner)
+
+Open the Wix dashboard, **CMS**, and pick the collection of the page you want ("Home Page", "About Page", "Menu & Footer Links", and so on). Edit and save. That is all.
+The full list of collections and what each one controls is in [`docs/CMS-EDITING-GUIDE.md`](docs/CMS-EDITING-GUIDE.md).
+
+## Run it locally
+
+Requires Node 24.18 or newer and a Wix CLI login (`npx wix login`).
 
 ```powershell
 npm install
-```
-
-```powershell
 npm run dev
 ```
 
-`npm run dev` is `wix dev` (http://localhost:4321). The Wix Astro integration needs the CLI's dev
-server, so plain `astro dev` does not work. `.env.local` (from `wix env pull`) holds the parent
-site's client id and the migration variables. It is git-ignored; never commit it.
+`npm run dev` starts `wix dev` on http://localhost:4321. The Wix Astro integration needs this dev server, so plain `astro dev` does not work. `.env.local` (created by `wix env pull`) holds the site's client id; it is git-ignored and must never be committed.
 
 | Script | What it does |
-| --- | --- |
-| `npm run dev` | Wix dev server with live site data |
-| `npm run build` | `wix build` — production build (Cloudflare Workers output for Wix hosting) |
-| `npm run release` | `wix release` — uploads the build to the deploy site in `wix.config.json` (the preview) |
+|---|---|
+| `npm run dev` | Dev server with the live Wix data |
+| `npm run build` | Production build |
+| `npm run release` | Uploads the last build and publishes it to the live site |
+| `npm run republish` | Build and release in one step (use this to ship a change) |
+| `node scripts/cms-seed.mjs --allow-parent` | Creates missing CMS collections and fields and fills empty ones from the defaults. Additive: never overwrites or deletes rows |
+| `node scripts/cms-guide.mjs` | Regenerates `docs/CMS-EDITING-GUIDE.md` from the collection definitions |
 
-## Two sites, one project (migration)
+> **Shipping a change** (`npm run republish`) updates the live site for every visitor. Test locally first.
 
-| | Site | Role |
-| --- | --- | --- |
-| Parent | `f9b934c3-…` WOCRA (Studio) | Owns all content and business apps; the SDK client is its app (`WIX_CLIENT_ID`) |
-| Child | `55ee853a-…` "Headless Migration - WOCRA" | Only hosts the preview (`wix.config.json`) |
-
-Completing the migration (after the preview is approved) points the parent's live site at this
-frontend. Steps: `.agents/skills/wix-headless-kit/guides/migration.md` → "Completing the migration".
-
-## What reads live from Wix
-
-| Page(s) | Wix app | Notes |
-| --- | --- | --- |
-| `/events`, `/events/[slug]`, `/event-confirmation` | Wix Events | Registration, tickets and RSVP run through Wix's shipped `EventRegistrationView` |
-| `/programs`, `/programs/[slug]`, `/big-summit` | Wix Events | Events matched to a program by title (`eventTitleMatch` in `src/data/programs.ts`; Summit: `SUMMIT_TITLE` in `src/utils/wixEvents.ts`) |
-| `/blog`, `/blog/[...slug]`, `/blog/category/*`, `/blog/tag/*` | Wix Blog | "Insights" in the navigation |
-| `/plans`, `/plans/[slug]` | Wix Pricing Plans | Membership; purchase via Wix hosted checkout |
-| `/donate`, `/donate/[id]`, `/donate/thank-you` | Wix Donations | Wix's shipped `DonateForm` and hosted checkout |
-| Every form section (join bands, updates, contact, proposal, speaking, …) | Wix Forms | Fields come from the form's schema; see below |
-
-Everything else is WOCRA's editorial copy, which no Wix app owns: hero, pillars, program
-descriptions, impact stories, founder features, organization paths and page text. It lives in
-`src/data/` and is read through `src/services/` (move it to a Wix CMS collection later without
-touching pages).
-
-### Forms → existing Wix forms (`src/config/wixForms.ts`)
-
-| Site section | Wix form |
-| --- | --- |
-| Join bands (Home, Community) | Get on the List |
-| Program / Summit / Founders House updates | Subscribe |
-| For Organizations → Request a proposal; Founders House → Partner | Get In Touch |
-| Speaking, founder interest, Associate Board interest | Contact us |
-
-No field is named in code: rename, add or require fields in the dashboard
-(<https://manage.wix.com/dashboard/f9b934c3-3cc2-4510-9106-bb4001fdf568/wix-forms>) and the site
-follows. To give a section its own form, build it in the dashboard and change its id in
-`wixForms.ts`.
-
-## Project structure
+## How it is organised
 
 ```
 src/
-  wix/            Wix's shipped data layer (events, forms, blog, pricing-plans, donations) — don't edit
-  hooks/<vertical>/, components/<vertical>/   Wix's shipped hooks and components (+ WOCRA's own Wocra* views)
-  components/ui, common, layout, sections     WOCRA design components
-  components/common/WixForm.tsx               Renders any Wix form from its schema
-  layouts/BaseLayout.astro                    WOCRA chrome; SiteLayout.astro wraps it for Wix's pages
   pages/          Routes (Astro, server-rendered)
-  data/, services/, types/                    WOCRA editorial content
-  config/         routes, nav, wixForms, redirects.mjs (legacy URL → new route, 301)
-  styles/         global.css (Tailwind + Wix @theme mapped to the WOCRA palette) + wocra.css, tokens, fonts
-.agents/skills/   Wix's headless kit, templates and docs used to build this (kept with the project)
+  components/     WOCRA design components (ui, layout, sections, common) and Wix app views (events, blog, plans, donations, members)
+  content/        Editable-content layer: collection definitions (defs/*.mjs) and the live CMS reader
+  services/       Content services that feed the pages (CMS first, bundled defaults as fallback)
+  wix/            Wix data layer (events, forms, blog, plans, donations, members, groups, CMS)
+  hooks/          React hooks over that data layer
+  config/         Routes, form ids, legacy redirects (redirects.mjs), site settings
+  data/           Bundled default content; the fallback if the CMS cannot be reached
+  styles/         Tailwind theme mapped to the WOCRA palette, tokens, fonts
+public/assets/    Brand files, fonts and the optimized photos
+source-photos/    Original, untouched photos supplied by WOCRA
+scripts/          CMS seed and guide generators
+docs/             Editing guide, handover, QA report
+archive/          The earlier standalone frontend (see below)
+.agents/          Wix's headless kit used to build the project (kept for reference)
 ```
 
-## Handover and production checklist
+### How the CMS content works
 
-- `docs/HANDOVER.md`: what the client edits in the Wix dashboard, what needs a developer, how to publish, payments, rollback.
-- Primary domain will be `wocra.org` (the previous domain becomes secondary). Update `PUBLIC_SITE_URL` when it is live.
-- Local git repository with a backup commit; no remote is configured.
+1. Each page has a **page collection** (one row) and, where needed, **list collections** (cards, FAQ, menu links, photo tiles).
+2. `src/content/defs/*.mjs` define every collection. A field's `default` is the text that was on the site at launch.
+3. At request time the page reads its collection (`getPage`, `getList` in `src/content/index.ts`, 15 second cache). A missing or empty value falls back to the default, so a page never renders blank.
+4. Colours, layout and behaviour stay in code; wording, links and photos are editable.
 
-## Redirects
+Details: [`src/content/README.md`](src/content/README.md).
 
-`src/config/redirects.mjs` maps the current site's pages (from its sitemap) to the new routes,
-including `/event-details/<slug>` → `/events/<slug>` and `/post/<slug>` → `/blog/<slug>` (a rest param, like the blog route). All were clicked through on the preview on 2026-12-30.
+## Domains and going live
+
+- `wocra.org` is the primary domain; its nameservers are at Wix (`ns4.wixdns.net`, `ns5.wixdns.net`). The previous domain redirects to it.
+- Changing the primary domain in the Wix dashboard switches the live site by itself. If the new primary ever shows "Page wasn't found" for more than a few minutes, run `npm run republish` once.
+- The canonical and social-share address is taken from the domain the visitor used, so no code change is needed.
+- Email addresses: nothing is hard-coded. Form notification recipients, the sender address and the contact email live in Wix. If email moves to wocra.org, add the MX records in Wix (Domains, DNS records) first.
+
+## Quality and testing
+
+[`docs/QA-REPORT.md`](docs/QA-REPORT.md) records the end-to-end check of the live site: pages, links, images, SEO, mobile, the four forms, plans and donation checkout, events, and the CMS round trip. It also lists what still needs a human test: member sign-up (CAPTCHA), a real payment, event registration and email delivery.
 
 ## Open items (need WOCRA)
 
-- **Payments:** paid tickets, memberships and donations need a connected payment method on the
-  parent site. Until then hosted checkout shows "We can't accept online payments."
-- **Forms:** dedicated forms for founder interest, Founders House partners, Associate Board and
-  speaking (they use "Contact us" today). The "Get In Touch" form has a field labeled `form_field`
-  that should be renamed in the dashboard.
-- **Summit 2027 city:** the mockup says Columbus; the 2026 Summit (Wix Events) was in Atlanta.
-- **Donations:** the campaign image is Wix's default; the current site's Donate button goes to the
-  Columbus Foundation (external). Decide which giving route leads.
-- **SEO:** pages set their own titles and descriptions. Wix's SEO settings apply to event and blog
-  post pages.
-- **Images:** the mockup photos ship with the site (`public/assets`). Moving them into Wix Media
-  would let the owner swap them.
-- **Not built:** member login and accounts (Wix Members has 292 members; the old header had
-  "Log in"), Bookings (only a sample service), and donation draft recovery after an abandoned
-  checkout.
+- **Payments:** the owner must claim the Wix Payments account (payouts are blocked until then). Then test one small real payment.
+- **Founder Spotlight:** confirm the photo shows the founder named in the text.
+- **Photo permissions:** confirm consent for the photos and for sponsor logos visible in some of them (the notes are in `src/data/media.ts`).
+- **Return on Connection:** the planner shows a pending state until WOCRA supplies the two ratios (CMS, "Return On Connection Settings").
+- **Privacy policy:** the page holds the section headings and a draft notice; add the approved text (CMS, "Privacy Sections").
+- **Summit 2027:** city and dates (CMS, "Summit Settings").
+- **Dedicated forms:** founder interest, Founders House partners, Associate Board and speaking currently use the general "Contact us" form.
+- **Groups:** the page lists groups; posts and comments are not on the new site yet.
+- **Instagram:** the photo strip links to the Instagram profile; each tile can link to a specific post (CMS, "Home · Scrolling photo strip").
+
+## Repository and history
+
+| Ref | What it is |
+|---|---|
+| `main` | This production project (what runs on wocra.org) |
+| `standalone-frontend` branch, tag `standalone-frontend-2026-12-15` | The original standalone frontend exactly as it was before this merge |
+| `archive/standalone-frontend/` | The same standalone frontend kept inside `main` for reference. It is not built and not part of the site |
+| `wix-headless` branch | The branch this project was developed on |
+
+Secrets are never committed: `.env.local` is git-ignored, and the site's public client id is the only identifier the browser needs.
+
+## Credits
+
+Design direction "Elevated Future" and the WOCRA'27 Creative and Execution Brief by WOCRA. Built on [Wix Headless](https://dev.wix.com/docs/go-headless).

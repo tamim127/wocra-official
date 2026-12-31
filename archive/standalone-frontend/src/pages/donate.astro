@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { StatusNotice } from '@components/common/States';
+import { routes } from '@config/routes';
+import { intros } from '@data/pages';
+
+const intro = intros.donate;
+const ways = [
+  { title: 'Give', body: 'Support programs that create pathways to career and business growth.' },
+  { title: 'Sponsor', body: 'Underwrite a program, a Summit experience, or a Founders House month.', href: routes.partner },
+  { title: 'Volunteer your expertise', body: 'Speak, mentor, or coach with WOCRA programs.', href: `${routes.organizations}#speaking` },
+];
+---
+
+<BaseLayout title="Donate" description={intro.lead}>
+  <PageHero intro={intro}>
+    <Button href="#give" variant="gold">Make a gift</Button>
+    <Button href={routes.partner} variant="line">Sponsor a program</Button>
+  </PageHero>
+
+  <Section eyebrow="WAYS TO SUPPORT" title="Every gift" titleAccent="opens a door.">
+    <FeatureList items={ways} />
+  </Section>
+
+  <FormSection id="give" formId="giving-inquiry" eyebrow="MAKE A GIFT" tone="white">
+    <div class="notice">
+      <StatusNotice>
+        Online giving will be available once WOCRA’s payment provider is connected. Share your details and the team will follow up with ways to give.
+      </StatusNotice>
+    </div>
+  </FormSection>
+</BaseLayout>
+
+<style>
+  .notice {
+    margin-top: 28px;
+  }
+</style>

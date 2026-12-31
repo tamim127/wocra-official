@@ -6,7 +6,9 @@
   ],
   "exclude": [
     "dist",
-    ".agents"
+    ".agents",
+    "archive",
+    "source-photos"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",

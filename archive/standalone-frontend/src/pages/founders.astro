@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHero from '@components/common/PageHero.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { Button } from '@components/ui/Button';
+import { ErrorState } from '@components/common/States';
+import { StoryDetail } from '@components/common/StoryDetail';
+import { FoundersFeature } from '@components/sections/home/FoundersFeature';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { site } from '@config/site';
+import { intros } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.founders;
+const [mediaR, spotlightsR, houseR, storiesR] = await Promise.all([
+  load(() => services.content.getMediaLibrary()),
+  load(() => services.content.getFounderSpotlights()),
+  load(() => services.content.getFoundersHouse()),
+  load(() => services.content.getImpactStories()),
+]);
+const media = mediaR.ok ? mediaR.data : {};
+const spotlight = spotlightsR.ok ? spotlightsR.data[0] ?? null : null;
+const founderStory = storiesR.ok ? storiesR.data.find((s) => s.category === 'founder_business_growth') ?? null : null;
+
+const opportunities = [
+  { title: 'Founders Marketplace', body: 'A curated marketplace at the B.I.G. Summit where founders meet customers and buyers.', href: routes.summit },
+  { title: 'The Founders House', body: 'A planned curated storefront in Columbus, coming Summer ’27.', href: routes.foundersHouse },
+  { title: 'Community & programs', body: 'Networking, coaching, and mentoring alongside professionals and leaders.', href: routes.programs },
+];
+---
+
+<BaseLayout title="Founders" description={intro.lead}>
+  <PageHero intro={intro} image={media['founder-marketplace-booth'] ?? null} imageAlt="A founder’s booth at the WOCRA Founders Marketplace">
+    <Button href="#founder-interest" variant="gold">Express founder interest</Button>
+    <Button href={routes.foundersHouse} variant="line">The Founders House</Button>
+  </PageHero>
+
+  <Section eyebrow="OPPORTUNITIES" title="Where founders" titleAccent="get seen.">
+    <FeatureList items={opportunities} />
+  </Section>
+
+  {
+    houseR.ok ? (
+      <FoundersFeature
+        spotlight={spotlight}
+        spotlightImage={spotlight ? media[spotlight.imageId] ?? null : null}
+        house={houseR.data}
+        houseImage={media[houseR.data.imageId] ?? null}
+        logoSrc={site.logo.src}
+      />
+    ) : (
+      <Section>
+        <ErrorState title="Founder features couldn’t load" />
+      </Section>
+    )
+  }
+
+  {
+    founderStory && (
+      <Section tone="white" eyebrow="FOUNDER STORY" title="One introduction." titleAccent="What happened next.">
+        <StoryDetail story={founderStory} />
+      </Section>
+    )
+  }
+
+  <FormSection id="founder-interest" formId="founder-interest" eyebrow="FOR FOUNDERS" tone="cream" />
+</BaseLayout>

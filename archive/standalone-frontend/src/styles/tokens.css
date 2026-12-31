@@ -1,0 +1,66 @@
+/*
+ * Design tokens — Direction 2 "Elevated Future".
+ * Values are taken directly from the approved homepage mockup.
+ * Mirror of src/config/theme.ts (used where tokens are needed in TS).
+ */
+:root {
+  /* Core palette */
+  --c-ink: #1c1726;          /* primary dark (header, hero, signup) */
+  --c-ink-deep: #14101c;     /* footer */
+  --c-ink-soft: #2c2642;
+  --c-cream: #f6f1ea;        /* page background */
+  --c-sand: #efe4d6;         /* founders band */
+  --c-stone: #e4dcd0;        /* image placeholders */
+  --c-gold: #c8a865;         /* signature gold (W facet) */
+  --c-gold-light: #e8c77e;
+  --c-copper: #6e3420;       /* signature brown */
+  --c-espresso: #4a2418;
+  --c-teal: #2f5e6a;
+  --c-blush: #d9b79c;
+
+  /* Text tones */
+  --c-text: #1c1726;
+  --c-text-muted: #4a4458;
+  --c-text-subtle: #6b6478;
+  --c-text-faint: #9a8f80;
+  --c-on-dark: #f6f1ea;
+  --c-on-dark-muted: #e2dce8;
+  --c-on-dark-faint: #a79fb5;
+  --c-footer-text: #c9c1d4;
+  --c-footer-faint: #8f86a0;
+  --c-on-teal-muted: #dce8ea;
+  --c-error-on-dark: #f2a99a;
+  --c-error: #a23b26;
+  --c-rule: #cfc5b6;
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Layout */
+  --container: 1440px;
+  --gutter: 40px;
+  --header-h: 77px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 0.8, 0.2, 1);
+  --ease-draw: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Type scale (fluid, from mockup) */
+  --fs-display-xl: clamp(61.6px, 8.4vw, 134.5px);
+  --fs-display-pillar: clamp(91.2px, 14.8vw, 228px);
+  --fs-display-summit: clamp(79.8px, 14.8vw, 239.4px);
+  --fs-h2: clamp(43.3px, 5vw, 77.5px);
+  --fs-h2-lg: clamp(45.6px, 5.2vw, 82.1px);
+  --fs-h2-org: clamp(38.8px, 4.1vw, 61.6px);
+  --fs-h2-signup: clamp(50.2px, 6.2vw, 95.8px);
+  --fs-h3: clamp(31.9px, 3vw, 45.6px);
+  --fs-lead-serif: clamp(25.1px, 2.3vw, 34.2px);
+  --fs-tagline: clamp(31.9px, 3.4vw, 50.2px);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 22px;
+  }
+}

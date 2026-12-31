@@ -1,0 +1,136 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Section from '@components/common/Section.astro';
+import FeatureList from '@components/common/FeatureList.astro';
+import EventList from '@components/common/EventList.astro';
+import FormSection from '@components/common/FormSection.astro';
+import { ErrorState, EmptyState } from '@components/common/States';
+import { SummitFeature } from '@components/sections/home/SummitFeature';
+import { services } from '@services/index';
+import { routes } from '@config/routes';
+import { intros } from '@data/pages';
+import { load } from '@utils/result';
+
+const intro = intros.summit;
+const [summitR, boothImg, eventsR] = await Promise.all([
+  load(() => services.events.getSummit()),
+  services.content.getMedia('founder-marketplace-booth').catch(() => null),
+  load(() => services.events.getUpcomingEvents()),
+]);
+const summit = summitR.ok ? summitR.data : null;
+---
+
+<BaseLayout title="B.I.G. Summit" description={intro.lead}>
+  {
+    summit ? (
+      <SummitFeature
+        as="h1"
+        summit={summit}
+        background={boothImg}
+        notifyCta={{ label: 'Get Notified', href: '#updates' }}
+        recapCta={{ label: '2026 Recap', href: '#recap' }}
+        updatesCta={{ label: 'Sign up for updates', href: '#updates' }}
+      />
+    ) : (
+      <Section>
+        <h1 class="sr-only">B.I.G. Summit</h1>
+        <ErrorState title="Summit details couldn’t load" />
+      </Section>
+    )
+  }
+
+  {
+    summit && (
+      <Section eyebrow="THE EXPERIENCE" title={summit.formatSummary}>
+        <FeatureList items={summit.experience} />
+      </Section>
+    )
+  }
+
+  <Section id="schedule" tone="white" eyebrow="SCHEDULE" title="Dates &" titleAccent="registration.">
+    <EventList
+      result={eventsR.ok ? { ok: true, data: eventsR.data.filter((e) => e.programId === 'big-summit') } : eventsR}
+      emptyTitle="Summit dates will be announced"
+      emptyBody="Dates, venue, and registration open once they are confirmed. Sign up and you will be the first to know."
+      updatesHref="#updates"
+    />
+  </Section>
+
+  <Section id="recap" tone="sand" eyebrow="LOOKING BACK" title="Summit" titleAccent="recaps.">
+    {
+      !summit ? (
+        <ErrorState title="Recaps couldn’t load" />
+      ) : summit.recaps.length === 0 ? (
+        <EmptyState title="No recaps yet" />
+      ) : (
+        <div class="recaps">
+          {summit.recaps.map((recap) => (
+            <article class="recap" data-reveal>
+              <p class="recap__year">{recap.year}</p>
+              <div>
+                <h3 class="recap__title">{recap.title}</h3>
+                <p class="recap__summary">{recap.summary}</p>
+                <ul class="recap__tags">
+                  {recap.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+                <a class="tlink recap__link" href={routes.impact}>
+                  Stories from the Summit
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </Section>
+
+  <FormSection id="updates" formId="event-updates" eyebrow="BE FIRST TO KNOW" title="Get Summit updates" tone="ink" />
+</BaseLayout>
+
+<style>
+  .recap {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 20px 48px;
+    padding: 36px 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .recap__year {
+    font: italic 500 72px/0.9 var(--font-serif);
+    color: var(--c-copper);
+  }
+  .recap__title {
+    font: 500 var(--fs-h3) / 1.1 var(--font-serif);
+  }
+  .recap__summary {
+    margin-top: 14px;
+    max-width: 640px;
+    font: 300 17px/1.7 var(--font-sans);
+    color: var(--c-text-muted);
+  }
+  .recap__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 22px 0 0;
+  }
+  .recap__tags li {
+    padding: 8px 14px;
+    border: 1px solid var(--c-ink);
+    font: 500 11px/1 var(--font-sans);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .recap__link {
+    margin-top: 26px;
+  }
+  @media (max-width: 640px) {
+    .recap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
