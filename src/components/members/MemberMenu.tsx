@@ -47,29 +47,28 @@ export default function MemberMenu({
     );
   }
 
+  // The header is dark: light text and a clearly visible log-out button.
+  const name = member?.displayName ?? "My account";
   return (
     <span className="flex items-center gap-3">
       <LinkComponent
         href={accountHref}
-        className="flex items-center gap-2 text-sm font-medium text-foreground no-underline transition-colors hover:text-muted-foreground"
+        className="flex items-center gap-2 text-sm font-medium text-[#F6F1EA] no-underline transition-colors hover:text-[#E8C77E]"
       >
         {member?.photoUrl ? (
-          <img
-            src={member.photoUrl}
-            alt=""
-            className="h-7 w-7 rounded-full object-cover"
-          />
+          <img src={member.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
         ) : (
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
-            {(member?.displayName ?? "M").slice(0, 1).toUpperCase()}
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C8A865] text-xs font-semibold text-[#1C1726]" aria-hidden="true">
+            {name.slice(0, 1).toUpperCase()}
           </span>
         )}
-        {member?.displayName ?? "My account"}
+        <span className="hidden max-w-[10rem] truncate sm:inline">{name}</span>
+        <span className="sr-only sm:hidden">{name}</span>
       </LinkComponent>
       <button
         type="button"
         onClick={() => void logout()}
-        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="rounded border border-[#F6F1EA]/50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#F6F1EA] transition-colors hover:border-[#E8C77E] hover:text-[#E8C77E]"
       >
         Log out
       </button>
