@@ -34,6 +34,5 @@ Tested on the live site (https://www.wocra.org) after go-live. "Checked" = verif
 - The Associate Board and founder interest forms use the general "Contact us" form until dedicated forms are built in Wix.
 - Donation checkout still names the campaign "WOC Retail Alliance" (edit the campaign in Wix Donations).
 
-## Test data left behind (delete in the dashboard)
-Five form submissions and one contact created by this check, all with `wocra-qa-test@example.com`:
-Dashboard > Forms > submissions (Get on the List x2 incl. one empty, Subscribe, Get In Touch, Contact us) and Contacts.
+## Test data
+The test submissions and the test contact created by this check were deleted afterwards (31 Dec 2026).
